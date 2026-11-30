@@ -55,3 +55,10 @@ Mid-run choices, one line each, with the reason.
 - CI probe (temporary test, removed before merge): without the fix 18 of 1,080 parquet-reading runs aborted (about 1.7 %): `dca-eval` 8/360, `pd.read_parquet` + `sys.exit(3)` 4/360, the same with `pyarrow.fs.finalize_s3()` 5/160, `OMP_NUM_THREADS=1` 1/200. `pq.read_table` alone 0/160 and `import main; sys.exit(3)` 0/200. Not reproduced in 230 local Linux container runs.
 - Fix: `src/cli_exit.run_and_exit` runs `main()`, maps `SystemExit` with the Python rules, prints the traceback of an uncaught `Exception` (exit 1), runs the atexit handlers (logging, the yfinance cache), flushes stdout and stderr, then calls `os._exit`. Only the native teardown is skipped. KeyboardInterrupt is not caught. With the fix: `dca-eval` 0/300 and `read_parquet` + `run_and_exit` 0/200 (control 1/200 in the same run).
 - Main alternative: replace `pd.read_parquet` in the stores with `pq.read_table(...).to_pandas()`. Not chosen: it fixes one call path only, and the trigger inside pandas is not known. Root cause in the native library: not found; upstream report not filed.
+
+## 2026-11-30 runtime-checks-not-assert
+- Choice: every runtime check in production code that used `assert` becomes
+  `if not <condition>: raise ValueError("<what failed>")`, with the same condition and message.
+  Tests that expected `AssertionError` now expect `ValueError` (user-approved on 2026-11-30).
+- Reason: `python -O` removes `assert` statements, so these checks would silently stop running.
+  Found in the cross-repo audit of 2026-11-30 (`~/Python/AUDIT.md`).
