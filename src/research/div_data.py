@@ -194,7 +194,8 @@ def load_daily(ticker: str, base_dir: Path = DIV_BASE) -> pd.Series:
             f"No Adj Close data for {ticker} under {base_dir} (missing or mislabelled). "
             "Run: uv run python tools/download_div_universe.py"
         )
-    assert s.index.tz is None, f"{ticker}: store index must be tz-naive"
+    if s.index.tz is not None:
+        raise ValueError(f"{ticker}: store index must be tz-naive, got tz={s.index.tz}")
     s.index = pd.DatetimeIndex(s.index).normalize()
     return s[~s.index.duplicated(keep="last")]
 
