@@ -169,3 +169,4 @@ One line per checkpoint. Newest at the bottom.
 - 2026-11-25 DCA follow-up: the old "five negatives" counts in the README intro and CLAUDE.md now say "seven" (user approved)
 - 2026-11-25 DCA follow-up: results doc records that the locked artifact and the dca store were deleted by the worktree cleanup after the PR 36 merge; no new run
 - 2026-11-26 cli-exit-abort: main.py ends through src/cli_exit.run_and_exit (atexit handlers, flush, os._exit), so a native abort at teardown on Linux no longer replaces the exit code; tests/test_cli_exit_status.py; CI probe evidence in DECISIONS
+- 2026-11-30 task 1 (fix/runtime-checks-not-assert): 1 runtime assert → ValueError in src/research/div_data.py (tz-naive index); 1 approved test edit; suite 684 passed, 14 deselected; tools/download_*.py asserts kept (dev scripts).

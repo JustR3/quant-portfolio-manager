@@ -229,5 +229,5 @@ def test_load_daily_index_is_tz_naive_and_asserts(tmp_path, monkeypatch):
         [1.0, 2.0], index=pd.DatetimeIndex(["2020-01-01", "2020-01-02"], tz="UTC")
     )
     monkeypatch.setattr(dd, "load_prices", lambda *a, **k: tz)
-    with pytest.raises(AssertionError):
+    with pytest.raises(ValueError, match="tz-naive"):
         dd.load_daily("ACWI", tmp_path)
