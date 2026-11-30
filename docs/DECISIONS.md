@@ -62,3 +62,6 @@ Mid-run choices, one line each, with the reason.
   Tests that expected `AssertionError` now expect `ValueError` (user-approved on 2026-11-30).
 - Reason: `python -O` removes `assert` statements, so these checks would silently stop running.
   Found in the cross-repo audit of 2026-11-30 (`~/Python/AUDIT.md`).
+- Scope note: the 2 asserts in `tools/download_div_universe.py:64` and
+  `tools/download_ts_universe.py:30` stay. They are one-off download scripts, not production code,
+  and the global rule allows `assert` in development scripts.
