@@ -98,6 +98,16 @@ def duration_mask(df: pd.DataFrame, field: str) -> pd.Series:
     return (quarter | annual).fillna(False).astype(bool)
 
 
+def valid_dates_mask(df: pd.DataFrame) -> pd.Series:
+    """True where period_end and filing_date are real dates and filing_date >= period_end.
+    A fact "filed" before its own period ended is a filer error; kept, it would become visible to
+    a PIT as_of before the period exists (look-ahead). A NaT date makes numpy `max` return NaT and
+    silently diverges the pandas and prepared paths. Such rows are dropped before caching."""
+    pe = pd.to_datetime(df["period_end"])
+    fd = pd.to_datetime(df["filing_date"])
+    return (pe.notna() & fd.notna() & (fd >= pe)).astype(bool)
+
+
 def start_or_nat(v) -> pd.Timestamp:
     return pd.Timestamp(v) if v is not None and pd.notna(v) else pd.NaT
 
@@ -425,6 +435,7 @@ def fetch_facts(ticker: str) -> pd.DataFrame:
             numeric = pd.to_numeric(df["numeric_value"], errors="coerce")
             sub = df[np.isfinite(numeric)].copy()
             sub = sub[duration_mask(sub, field)]
+            sub = sub[valid_dates_mask(sub)]
             if field in FY_ONLY_FIELDS:
                 sub = sub[sub["fiscal_period"] == "FY"]
             for _, r in sub.iterrows():

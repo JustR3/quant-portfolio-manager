@@ -228,8 +228,7 @@ def test_fetch_facts_quarterly_extreme_magnitude_value_kept(monkeypatch):
 
 class _FakeCompanyFiledBeforePeriodEnd:
     """A filed date earlier than its own period_end is impossible in reality (a
-    filer error) -- fetch_facts_quarterly does not validate filed >= period_end,
-    so the row must simply pass through unmodified, never crash."""
+    filer error) -- fetch_facts_quarterly drops it (look-ahead if kept), never crashes."""
 
     _df = pd.DataFrame(
         {
@@ -249,10 +248,7 @@ def test_fetch_facts_quarterly_filed_before_period_end_does_not_crash(monkeypatc
 
     monkeypatch.setattr(edgar, "Company", _FakeCompanyFiledBeforePeriodEnd)
     facts = sq.fetch_facts_quarterly("FAKE")  # must not raise
-    ni = facts[facts["field"] == "net_income"]
-    assert len(ni) == 1
-    assert ni.iloc[0]["filed"] == pd.Timestamp("2020-01-01")
-    assert ni.iloc[0]["period_end"] == pd.Timestamp("2020-03-31")
+    assert facts.empty
 
 
 def test_fetch_facts_quarterly_stores_the_concept_each_row_came_from(monkeypatch):
