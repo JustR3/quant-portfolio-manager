@@ -154,9 +154,9 @@ jobs:
             PIT/leakage adversarial test to make the suite pass. Only ever change files under
             src/ and tests/.
 
-            Run `uv run pytest -q` and `uv run ruff check src/ tests/` before finishing — both
-            must pass clean. An empty diff is a valid outcome; do not manufacture a change to
-            justify the run. Summarize what you found and fixed, or state plainly that you found
+            Run `uv run ruff format src/ tests/`, then `uv run pytest -q` and
+            `uv run ruff check src/ tests/` before finishing — both must pass clean. An empty
+            diff is a valid outcome; do not manufacture a change to justify the run. Summarize what you found and fixed, or state plainly that you found
             nothing.
           claude_args: '--allowedTools "Read,Edit,Bash"'
 
@@ -179,6 +179,14 @@ jobs:
                 ;;
             esac
           done < <(git status --porcelain --untracked-files=all | cut -c4-)
+
+      - name: Format the agent's changes
+        # The verify step below runs `ruff format --check .`. The agent is told to
+        # format, but the gate must not depend on the prompt being obeyed (the
+        # 2026-12-02 run failed only on an unformatted new test). main is already
+        # formatted, so this changes only lines the agent wrote, and only under
+        # the allowed paths.
+        run: uv run ruff format src/ tests/
 
       - name: Verify tests and lint pass
         run: |
