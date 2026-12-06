@@ -274,7 +274,7 @@ Backtesting on today's S&P 500 introduces survivorship bias:
 
 ### Solution (TODO)
 
-See [HISTORICAL_DATA_ARCHITECTURE.md](../docs/HISTORICAL_DATA_ARCHITECTURE.md) for:
+See [HISTORICAL_DATA_ARCHITECTURE.md](https://github.com/JustR3/quant-portfolio-manager/blob/a671cdbbd68e41facbc36f8261b21e2a526c501f/docs/HISTORICAL_DATA_ARCHITECTURE.md) (removed from main on 2025-12-28; link shows the last version) for:
 - Historical S&P 500 constituent data sources
 - `get_sp500_universe(as_of_date)` function
 - Integration with backtest engine
@@ -341,7 +341,7 @@ python tools/download_historical_data.py --tickers AAPL --start 2000-01-01
 
 For issues or questions:
 1. Check log files in `data/historical/metadata/`
-2. Review [HISTORICAL_DATA_ARCHITECTURE.md](../docs/HISTORICAL_DATA_ARCHITECTURE.md)
+2. Review [HISTORICAL_DATA_ARCHITECTURE.md](https://github.com/JustR3/quant-portfolio-manager/blob/a671cdbbd68e41facbc36f8261b21e2a526c501f/docs/HISTORICAL_DATA_ARCHITECTURE.md) (removed from main on 2025-12-28; link shows the last version)
 3. Examine error messages in console output
 4. Verify network connectivity and Yahoo Finance availability
 
