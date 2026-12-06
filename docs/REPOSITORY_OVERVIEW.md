@@ -769,6 +769,6 @@ Whether you're building a long-term portfolio, researching factor strategies, or
 ---
 
 **For more details, see:**
-- [README.md](README.md) - Quick start guide
-- [docs/REGIME_AND_GODS_GUIDE.md](docs/REGIME_AND_GODS_GUIDE.md) - Advanced features
-- [tools/README.md](tools/README.md) - Data management
+- [README.md](../README.md) - Quick start guide
+- [docs/REGIME_AND_GODS_GUIDE.md](REGIME_AND_GODS_GUIDE.md) - Advanced features
+- [tools/README.md](../tools/README.md) - Data management
