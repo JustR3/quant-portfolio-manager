@@ -85,10 +85,16 @@ Mid-run choices, one line each, with the reason.
   result, and study 3 has both in commit df58df5.
 
 ## 2026-12-16 share-date-tolerance
-- Choice: `valid_dates_mask` keeps a SEC fact if its filing is at most 31 days before its
-  `period_end`. The rule of PR 43 dropped every fact with a filing before `period_end`.
+- Choice: `valid_dates_mask` keeps a SEC share count if its filing is at most 31 days before its
+  `period_end`. All other facts keep the rule of PR 43: no filing before `period_end`.
 - Reason: in the FY cache 24 share counts match the PR 43 rule. 22 have a gap of 1 to 19 days, mostly
   a cover-page date rounded to the month end. The other two (ADBE 144 days, CL 309 days) are date
   errors. The quarterly cache has no such rows.
 - It adds no look-ahead: a value is visible from its filing date, not from its `period_end`.
 - Effect: none on the stored caches or the published results. It applies at the next cache build.
+- Review triage (independent reviewer, 6 findings). Auto-fix: the tolerance is for `shares` only, the
+  cache date in a comment, tests for both fetch paths and the prepared path. No-op: a split between
+  the filing and the rounded date would be missed (no case in the cache); a mix of timezone-aware and
+  naive dates raises, as before.
+- Ask-user: the prompt in `.github/workflows/self-harden.yml` still calls a filing before its
+  `period_end` impossible, so the weekly job can propose the strict rule again.

@@ -508,7 +508,7 @@ def test_fetch_facts_extreme_magnitude_value_kept(monkeypatch):
 class _FakeCompanyFiledBeforePeriodEnd:
     """A filed date a year earlier than its own period_end is a filer error -- fetch_facts
     drops it (kept, its late period_end would hide newer values). Never crashes, never cached.
-    Small gaps are kept: see valid_dates_mask."""
+    Small gaps are kept for shares only: see valid_dates_mask."""
 
     _df = pd.DataFrame(
         {
@@ -548,7 +548,40 @@ def test_valid_dates_mask_keeps_a_share_date_rounded_to_the_month_end():
         }
     )
     # KEY (5 days) kept, CL (309) dropped, 31 days kept, 32 days dropped, missing dropped
-    assert sf.valid_dates_mask(df).tolist() == [True, False, True, False, False]
+    assert (
+        sf.valid_dates_mask(df, "shares").tolist() == [True, False, True] + [False] * 2
+    )
+
+
+def test_valid_dates_mask_has_no_tolerance_for_financial_facts():
+    """A revenue or profit figure cannot be final before its own period ends."""
+    df = pd.DataFrame(
+        {
+            "period_end": ["2020-12-31", "2020-12-31"],
+            "filing_date": ["2020-12-30", "2020-12-31"],
+        }
+    )
+    assert sf.valid_dates_mask(df, "revenue").tolist() == [False, True]
+
+
+def test_fetch_facts_applies_the_tolerance_to_shares_only(monkeypatch):
+    import edgar
+
+    row = pd.DataFrame(
+        {
+            "numeric_value": [5.0],
+            "fiscal_period": ["FY"],
+            "period_end": pd.to_datetime(["2016-02-29"]),
+            "filing_date": pd.to_datetime(["2016-02-24"]),
+        }
+    )
+
+    class _Co:
+        def __init__(self, ticker):
+            self.facts = _FakeFacts(row)
+
+    monkeypatch.setattr(edgar, "Company", _Co)
+    assert set(sf.fetch_facts("FAKE")["field"]) == {"shares"}
 
 
 def test_share_count_dated_after_its_filing_is_not_visible_before_the_filing():
@@ -563,6 +596,9 @@ def test_share_count_dated_after_its_filing_is_not_visible_before_the_filing():
     )
     assert sf.pit_shares(facts, pd.Timestamp("2016-02-23")) is None
     assert sf.pit_shares(facts, pd.Timestamp("2016-02-24")) == 100.0
+    prepared = sf.prepare_facts(facts)["shares"]
+    assert sf._np_select_latest(prepared, np.datetime64("2016-02-23")) is None
+    assert sf._np_select_latest(prepared, np.datetime64("2016-02-24"))[1] == 100.0
 
 
 def test_fetch_facts_drops_nat_dates_and_falls_back_to_lower_concept(monkeypatch):
