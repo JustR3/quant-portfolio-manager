@@ -25,6 +25,11 @@ in a row** on free large-cap US data.
 > issuance IC −0.0028 (**t −0.26**), asset growth IC −0.0021 (**t −0.17**); 19,833 obs (~159
 > names/period). All three still FAIL. Side-by-side table: `2026-09-26-split-basis-errata.md`.
 
+> **Errata note (2026-12-16).** Holding windows that started on a short month-end stopped 1 to 3 days
+> early. After the fix, the t-stats are gross profitability **+0.29**, net issuance **−0.46** and
+> asset growth **−0.15**.
+> Still FAIL. These values are canonical: `2026-12-16-forward-return-month-end-errata.md`.
+
 ## Verdict table
 
 Standard bar (PASS iff +sign, |t| ≥ **2.4**, broadly monotone, net L-S Sharpe > 0), monthly, 1m horizon,

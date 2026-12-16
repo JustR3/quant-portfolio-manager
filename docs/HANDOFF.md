@@ -175,3 +175,5 @@ One line per checkpoint. Newest at the bottom.
 - 2026-12-16 claim #8 tasks 1-2: spec pushed first (54a7f6f), then src/research/lowvol_eval.py, lowvol_command.py, main.py lowvol-eval (--probe), two optional arguments in results.evaluate_factor, README section, tests (truncation, hand-computed cost and beta, planted effect passes, no effect fails)
 - 2026-12-16 claim #8 task 3: independent review (11 findings, all fixed), spec Amendment 1 before the run (8859a56); suite 737 passed
 - 2026-12-16 claim #8 task 4: locked run one time, FAIL; results docs/research/2026-12-16-low-volatility-results.md, JSON in locked-artifacts, README/CLAUDE tables and results page updated (eight negatives)
+- 2026-12-16 month-end errata tasks 1-3: `forward_return` ends a month-end window on the month-end; 15 new test cases; old code reproduced the published numbers of studies 1-3 exactly, then the fixed runs (3 JSON files in errata-artifacts)
+- 2026-12-16 month-end errata task 4: docs/research/2026-12-16-forward-return-month-end-errata.md (all six factors still FAIL), README, CLAUDE.md, notes in four research documents, results page

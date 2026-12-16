@@ -1,3 +1,5 @@
+from datetime import datetime
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -64,6 +66,59 @@ def test_forward_return_nan_when_no_future_price():
     s = _daily_series("2020-01-01", 100)
     as_of = s.index[-1]  # nothing after as_of
     assert np.isnan(sp.forward_return(s, as_of, horizon_months=1))
+
+
+def _end_date(as_of, horizon_months):
+    """Last calendar day that the window from `as_of` uses: the price is the day number."""
+    idx = pd.date_range("2015-01-01", "2021-12-31")
+    s = pd.Series(np.arange(1.0, len(idx) + 1), index=idx)
+    as_of = pd.Timestamp(as_of)
+    ret = sp.forward_return(s, as_of, horizon_months)
+    return idx[round(s[as_of] * (1 + ret)) - 1].strftime("%Y-%m-%d")
+
+
+@pytest.mark.parametrize(
+    ("as_of", "horizon", "end"),
+    [
+        # A month-end ends on a month-end, also when the next month is longer.
+        ("2016-02-29", 1, "2016-03-31"),
+        ("2017-02-28", 1, "2017-03-31"),
+        ("2016-04-30", 1, "2016-05-31"),
+        ("2016-06-30", 3, "2016-09-30"),
+        ("2016-09-30", 3, "2016-12-31"),
+        ("2016-02-29", 12, "2017-02-28"),
+        ("2017-02-28", 36, "2020-02-29"),
+        ("2016-01-31", 1, "2016-02-29"),
+        ("2016-07-31", 1, "2016-08-31"),
+        # Other dates keep the same day number.
+        ("2016-02-28", 1, "2016-03-28"),
+        ("2016-04-29", 1, "2016-05-29"),
+        ("2016-01-30", 1, "2016-02-29"),
+        ("2016-05-16", 3, "2016-08-16"),
+    ],
+)
+def test_forward_return_window_end(as_of, horizon, end):
+    assert _end_date(as_of, horizon) == end
+
+
+def test_forward_return_accepts_datetime_and_datetime64():
+    s = _daily_series("2016-01-01", 100)
+    expected = sp.forward_return(s, pd.Timestamp("2016-02-29"), 1)
+    for as_of in (datetime(2016, 2, 29), np.datetime64("2016-02-29")):
+        assert sp.forward_return(s, as_of, 1) == expected
+
+
+@pytest.mark.parametrize(("frequency", "horizon"), [("monthly", 1), ("quarterly", 3)])
+def test_consecutive_windows_lose_no_day(frequency, horizon):
+    """The compounded window returns equal the return of the full period."""
+    idx = pd.bdate_range("2015-12-01", "2021-03-31")
+    steps = np.random.default_rng(0).normal(0.0, 0.02, len(idx))
+    s = pd.Series(100 * np.exp(np.cumsum(steps)), index=idx)
+    dates = sp.observation_dates("2015-12-31", "2020-12-31", frequency)
+    growth = np.prod([1 + sp.forward_return(s, d, horizon) for d in dates])
+    start = s[s.index <= "2015-12-31"].iloc[-1]
+    end = s[s.index <= dates[-1] + pd.offsets.MonthEnd(horizon)].iloc[-1]
+    assert growth == pytest.approx(end / start)
 
 
 def test_build_panel_uses_provider_for_value_quality():
