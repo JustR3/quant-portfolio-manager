@@ -5,23 +5,31 @@
 ![Status](https://img.shields.io/badge/status-Parked%20(research%20artifact)-blue)
 ![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Linux-lightgrey)
 
-> **An honest point-in-time (PIT) equity research harness — and the seven pre-registered
-> negative results it produced.**
+> **An honest point-in-time (PIT) equity research harness — and the seven negative
+> results it produced.**
 
 This project set out to find tradable edge on free data with a factor → Black-Litterman pipeline.
 It ended somewhere more valuable: a rigorously honest research harness — three decoupled
-evaluation gates, two SEC PIT data pipelines, integrity-guarded price stores — and a definitive,
-pre-registered answer to its own question:
+evaluation gates, two SEC PIT data pipelines, integrity-guarded price stores — and a definitive
+answer to its own question:
 
 **There is no demonstrated edge on free, survivorship-biased US large-cap data — confirmed seven
 times, across every signal class that data can test.**
 
-The methodology is the product. Every study below was pre-registered (signals, parameters,
-windows, and pass/fail gates locked *before* any result was seen), judged at
-multiple-testing-adjusted bars, and shipped with its verdict — including a stopping rule that was
+The methodology is the product. Every study below had fixed signals, parameters, windows and
+pass/fail gates. Git shows that they were locked *before* the result for studies #4 to #7 only:
+studies #1 to #3 have the spec and the result committed together. Studies #3 to #6 were judged at
+multiple-testing-adjusted bars. Every study shipped with its verdict — including a stopping rule that was
 honored when it fired.
 
 ## The headline result: seven honest negatives
+
+The [results page](https://justr3.github.io/quant-portfolio-manager/) shows these studies as interactive
+charts. Its source is `docs/index.html`, which also opens in a browser without a server. After a change to a study artifact, build it again:
+
+```bash
+uv run python tools/build_results_page.py
+```
 
 | # | Study | Signal class | Verdict | Write-up |
 |---|-------|--------------|---------|----------|
@@ -63,8 +71,9 @@ opposite, on purpose:
   achievement; the backtest reports realized gross vs net separately, and the README you are
   reading once carried a fabricated "validated 25-year, 14,785%" claim that was first retracted,
   then formally killed with data (study #4).
-- **Pre-registration is real.** Factor lists, rule parameters, windows, and gates are locked in
-  committed spec documents before any result exists ([specs](docs/superpowers/specs/)). Bonferroni
+- **Pre-registration can be checked, from study #4 on.** Rule parameters, windows, and gates are
+  locked in spec documents that were committed before the result ([specs](docs/superpowers/specs/)).
+  For studies #1 to #3 the commit history cannot show that order. Bonferroni
   corrections scale with family size. Nothing gets re-tuned after a miss.
 - **Data integrity is enforced, not assumed.** A full audit found 507 of 508 price files held the
   *wrong ticker's* data (a positional bug in a legacy downloader) — every prior backtest was

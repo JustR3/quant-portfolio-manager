@@ -1,0 +1,136 @@
+{
+  "rules": [
+    {
+      "rule": "a1_sma",
+      "window": "1993-11-11..2026-05-29",
+      "sharpe_strat": 0.5736823395681268,
+      "sharpe_bench": 0.5159618927397344,
+      "sub_dominance": [
+        true,
+        true,
+        true
+      ],
+      "alpha": 4.8247149225428686e-05,
+      "beta": 0.7089241957318603,
+      "p_boot": 0.0722,
+      "nw_t": 1.5517461782722546,
+      "n_days": 8191,
+      "turnover": 108.0,
+      "cost_drag": 0.0033226712245147116,
+      "pass": false
+    },
+    {
+      "rule": "a2_combined",
+      "window": "2011-01-03..2026-05-29",
+      "sharpe_strat": 0.7075981324761931,
+      "sharpe_bench": 0.7841113757959426,
+      "sub_dominance": [
+        false,
+        true,
+        false
+      ],
+      "alpha": -1.8133025771941205e-05,
+      "beta": 0.6774089937592482,
+      "p_boot": 0.7062,
+      "nw_t": -0.4344813973470818,
+      "n_days": 3874,
+      "turnover": 263.0,
+      "cost_drag": 0.017107898812596802,
+      "pass": false
+    },
+    {
+      "rule": "a3_vix",
+      "window": "2011-01-03..2026-05-29",
+      "sharpe_strat": 0.7072151476671867,
+      "sharpe_bench": 0.7841113757959426,
+      "sub_dominance": [
+        false,
+        true,
+        false
+      ],
+      "alpha": -1.7142541196238424e-05,
+      "beta": 0.7028821607932759,
+      "p_boot": 0.6837,
+      "nw_t": -0.37409590729385406,
+      "n_days": 3874,
+      "turnover": 281.5,
+      "cost_drag": 0.018311306143520906,
+      "pass": false
+    },
+    {
+      "rule": "b1_voltarget",
+      "window": "2007-03-09..2026-05-29",
+      "sharpe_strat": 0.6048345224979804,
+      "sharpe_bench": 0.5383775103228551,
+      "sub_dominance": [
+        true,
+        false,
+        false
+      ],
+      "alpha": 4.4577367074159036e-05,
+      "beta": 0.5266263031180466,
+      "p_boot": 0.1321,
+      "nw_t": 1.2370052099683608,
+      "n_days": 4837,
+      "turnover": 57.872912710903094,
+      "cost_drag": 0.003015086624591189,
+      "pass": false
+    },
+    {
+      "rule": "b2_volfilter",
+      "window": "2007-03-09..2026-05-29",
+      "sharpe_strat": 0.6173648477142868,
+      "sharpe_bench": 0.5383775103228551,
+      "sub_dominance": [
+        true,
+        false,
+        true
+      ],
+      "alpha": 4.473423044613911e-05,
+      "beta": 0.7455480378301647,
+      "p_boot": 0.0695,
+      "nw_t": 1.5235638557025923,
+      "n_days": 4837,
+      "turnover": 70.75,
+      "cost_drag": 0.0036859623733719246,
+      "pass": false
+    }
+  ],
+  "params": {
+    "rules": [
+      "a1_sma",
+      "a2_combined",
+      "a3_vix",
+      "b1_voltarget",
+      "b2_volfilter"
+    ],
+    "start": null,
+    "end": "2026-05-31",
+    "cost_bps": 10.0,
+    "n_boot": 10000,
+    "seed": 42,
+    "shift": 1,
+    "p_gate": 0.01,
+    "etfs": [
+      "SPY",
+      "QQQ",
+      "IWM",
+      "EFA",
+      "EEM",
+      "TLT",
+      "IEF",
+      "GLD",
+      "DBC",
+      "VNQ"
+    ],
+    "base_dir": "data/historical/ts"
+  },
+  "caveats": [
+    "ETF universe selected today and all still trading \u2014 mildly survivorship-flavored.",
+    "Signals & returns use adjusted closes (mildly retroactive via dividend adjustments; required for faithful RegimeDetector replication).",
+    "shift-1 execution: exposure from close t earns the t->t+1 return (next-close execution).",
+    "Benchmarks are buy-and-hold, gross of costs (conservative against the strategies).",
+    "Cash yield = ^IRX/100/252, lagged one day, carried over missing days.",
+    "A2/A3 windows are bounded by ^VIX9D history (starts 2011) \u2014 the combined rule was never computable historically in this codebase before this study."
+  ]
+}
