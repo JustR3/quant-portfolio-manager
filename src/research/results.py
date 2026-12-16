@@ -48,6 +48,8 @@ def evaluate_factor(
     cost_bps: float,
     t_gate: float = T_STAT_GATE,
     min_periods: int = V.MIN_IC_PERIODS,
+    col: str | None = None,
+    expected_sign: int | None = None,
 ) -> FactorResult:
     """Compute IC + quantile + spread for one factor and apply the decision rule.
 
@@ -61,9 +63,13 @@ def evaluate_factor(
     with 12 / horizon_months periods per year, not the observation spacing implied by
     `frequency` (they differ whenever windows overlap). `horizon_months` has no default so
     a caller cannot silently fall back to the wrong scale.
+
+    `col` and `expected_sign` are for a factor that is not registered in signal_eval (a separate
+    claim test with its own panel); by default both come from the registry.
     """
-    col = se.FACTOR_COLUMN[factor]
-    expected_sign = se.EXPECTED_SIGN[factor]
+    col = se.FACTOR_COLUMN[factor] if col is None else col
+    if expected_sign is None:
+        expected_sign = se.EXPECTED_SIGN[factor]
     measurable = panel[[col, "fwd_return"]].dropna()
     ppy = 12 / horizon_months
 

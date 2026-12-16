@@ -135,6 +135,18 @@ uv run python tools/download_dca_spy.py   # network: SPY from 1993 + fetch time 
 uv run ./main.py dca-eval                 # the locked run; JSON to data/research/
 ```
 
+### `lowvol-eval` — low-volatility anomaly (claim #8)
+Each month, hold the 10 stocks with the lowest one-year volatility. Three gated tests: rank IC on raw
+returns, rank IC on beta-hedged returns, and the net portfolio against SPY for its risk. Locked
+settings in `src/research/lowvol_command.py` (spec:
+`docs/superpowers/specs/2026-12-16-low-volatility-claim-design.md`). It reads the price, ts and
+T-bill stores below and does not change them.
+
+```bash
+uv run ./main.py lowvol-eval --probe      # data checks and eligible counts; prints no return
+uv run ./main.py lowvol-eval              # the locked run; JSON to data/research/
+```
+
 ### `exit-eval` — exit rules after large single-stock drops
 Pre-registered test of no stop vs a -10% hard stop vs a cause rule (8-K Item 2.02 timing) after
 residual shocks, with an event study and an equal-weight portfolio comparison. All settings are
@@ -248,7 +260,7 @@ Optional: `FRED_API_KEY` in `config/secrets.env` for live risk-free rates in the
 ## Project structure
 
 ```
-├── main.py                      # CLI: signal-eval | ts-eval | pead-eval | exit-eval | exit-eval-2b | dca-eval | optimize | backtest | verify | portfolio
+├── main.py                      # CLI: signal-eval | ts-eval | pead-eval | exit-eval | exit-eval-2b | dca-eval | lowvol-eval | optimize | backtest | verify | portfolio
 ├── src/
 │   ├── research/                # the three harnesses (panels, metrics, gates, CLIs)
 │   ├── pipeline/                # price store (identity-guarded), SEC PIT pipelines (FY + quarterly), universe
