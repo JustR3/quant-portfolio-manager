@@ -507,8 +507,8 @@ def test_fetch_facts_extreme_magnitude_value_kept(monkeypatch):
 
 class _FakeCompanyFiledBeforePeriodEnd:
     """A filed date earlier than its own period_end is impossible in reality (a
-    filer error) -- fetch_facts does not validate filed >= period_end, so the row
-    must simply pass through unmodified, never crash."""
+    filer error) -- fetch_facts drops it (kept, it would be visible to a PIT as_of before its
+    period exists: look-ahead). Never crashes, never cached."""
 
     _df = pd.DataFrame(
         {
@@ -528,10 +528,40 @@ def test_fetch_facts_filed_before_period_end_does_not_crash(monkeypatch):
 
     monkeypatch.setattr(edgar, "Company", _FakeCompanyFiledBeforePeriodEnd)
     facts = sf.fetch_facts("FAKE")  # must not raise
-    rev = facts[facts["field"] == "revenue"]
-    assert len(rev) == 1
-    assert rev.iloc[0]["filed"] == pd.Timestamp("2020-01-01")
-    assert rev.iloc[0]["period_end"] == pd.Timestamp("2020-12-31")
+    assert facts.empty
+
+
+def test_fetch_facts_drops_nat_dates_and_falls_back_to_lower_concept(monkeypatch):
+    """NaT filed / period_end rows (incl. instants, which skip the duration mask) are dropped; a
+    dropped high-priority row does not claim the key, so the lower concept's valid row survives."""
+    import edgar
+
+    high, low = sf.CONCEPT_MAP["shares"][0], sf.CONCEPT_MAP["shares"][1]
+
+    def frame(vals, pes, fds):
+        return pd.DataFrame(
+            {
+                "numeric_value": vals,
+                "fiscal_period": ["FY"] * len(vals),
+                "period_end": pd.to_datetime(pes),
+                "filing_date": pd.to_datetime(fds),
+            }
+        )
+
+    per_concept = {
+        high: frame([1.0, 2.0], ["2020-12-31", None], [None, "2021-02-15"]),
+        low: frame([7.0], ["2020-12-31"], ["2021-02-15"]),
+    }
+
+    class _Co:
+        def __init__(self, ticker):
+            self.facts = _FakeFactsPerConcept(per_concept)
+
+    monkeypatch.setattr(edgar, "Company", _Co)
+    facts = sf.fetch_facts("FAKE")
+    assert not facts["filed"].isna().any() and not facts["period_end"].isna().any()
+    sh = facts[facts["field"] == "shares"]
+    assert list(sh["value"]) == [7.0]
 
 
 def test_pit_factors_extreme_magnitude_value_stays_finite_and_paths_agree():

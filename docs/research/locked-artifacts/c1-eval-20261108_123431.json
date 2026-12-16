@@ -1,0 +1,201 @@
+{
+  "measures": [
+    {
+      "measure": "sue_e_a",
+      "window": "2015-02-06..2026-05-21",
+      "n_events": 19478,
+      "n_days": 2839,
+      "net_mean": 1.871451650093239e-05,
+      "sharpe_net": 0.05411165287660527,
+      "thirds_positive": [
+        false,
+        false,
+        true
+      ],
+      "monotone": true,
+      "quintile_drift": {
+        "1": -0.0016005109788534424,
+        "2": -0.000237193895089128,
+        "3": -0.0018404079195352007,
+        "4": 0.002411557436469977,
+        "5": 0.0075432444712740555
+      },
+      "alpha": 3.5734772235610345e-05,
+      "beta": -0.034077573839621976,
+      "p_boot": 0.3377,
+      "nw_t": 0.38732703590333684,
+      "turnover": 362.48252197972994,
+      "cost_drag": 0.03217527141207888,
+      "excluded_days": 5557,
+      "power": {
+        "se": 0.023249506924740385,
+        "ci95": [
+          -0.036563870969117354,
+          0.054574196175864946
+        ],
+        "z_gate": 2.128045234184983,
+        "mde80": 0.06904328110630654,
+        "ref_effect": 0.02,
+        "power_at_ref": 0.10243255914745553
+      },
+      "gate_met": false,
+      "verdict": "FAIL",
+      "inconclusive_reason": "",
+      "pass": false
+    },
+    {
+      "measure": "sue_r_a",
+      "window": "2015-02-06..2026-05-21",
+      "n_events": 17324,
+      "n_days": 2839,
+      "net_mean": -7.320764642766613e-05,
+      "sharpe_net": -0.1592939894291107,
+      "thirds_positive": [
+        true,
+        false,
+        false
+      ],
+      "monotone": false,
+      "quintile_drift": {
+        "1": 0.0027501601025464264,
+        "2": -0.0011185112983384026,
+        "3": -0.0006024522437525427,
+        "4": 0.0036456084196200738,
+        "5": 0.0025521015995200124
+      },
+      "alpha": -7.845950526515182e-05,
+      "beta": 0.01051515383314987,
+      "p_boot": 0.7043,
+      "nw_t": -0.5518022048724607,
+      "turnover": 354.9225471171969,
+      "cost_drag": 0.031504220455630026,
+      "excluded_days": 5557,
+      "power": {
+        "se": 0.035831309031083294,
+        "ci95": [
+          -0.09000116102774154,
+          0.05045757037410498
+        ],
+        "z_gate": 2.128045234184983,
+        "mde80": 0.10640703692547879,
+        "ref_effect": 0.02,
+        "power_at_ref": 0.05822219429543862
+      },
+      "gate_met": false,
+      "verdict": "FAIL",
+      "inconclusive_reason": "",
+      "pass": false
+    },
+    {
+      "measure": "ear_a",
+      "window": "2015-02-04..2026-05-26",
+      "n_events": 20420,
+      "n_days": 2843,
+      "net_mean": -2.8305817224512485e-05,
+      "sharpe_net": -0.1185968465345054,
+      "thirds_positive": [
+        false,
+        false,
+        true
+      ],
+      "monotone": false,
+      "quintile_drift": {
+        "1": 0.0032551636476533937,
+        "2": 0.0023821412100958946,
+        "3": -0.0026373748143553788,
+        "4": -0.001945987498964198,
+        "5": 0.007844227624832282
+      },
+      "alpha": -1.0887072399553416e-05,
+      "beta": -0.034521090936656465,
+      "p_boot": 0.5761,
+      "nw_t": -0.1672190762962907,
+      "turnover": 363.95364407051375,
+      "cost_drag": 0.03226040038894459,
+      "excluded_days": 5553,
+      "power": {
+        "se": 0.0164068735783845,
+        "ci95": [
+          -0.03490101445832109,
+          0.02941392996894614
+        ],
+        "z_gate": 2.128045234184983,
+        "mde80": 0.04872294230647147,
+        "ref_effect": 0.02,
+        "power_at_ref": 0.18166346412069767
+      },
+      "gate_met": false,
+      "verdict": "FAIL",
+      "inconclusive_reason": "",
+      "pass": false
+    }
+  ],
+  "params": {
+    "measures": [
+      "sue_e_a",
+      "sue_r_a",
+      "ear_a"
+    ],
+    "horizon": 60,
+    "min_leg": 10,
+    "cost_bps": 10.0,
+    "n_boot": 10000,
+    "seed": 42,
+    "p_gate": 0.016666666666666666,
+    "sec_q_dir": "data/historical/fundamentals_sec_q",
+    "eight_k_dir": "data/historical/earnings_8k",
+    "price_dir": "data/historical",
+    "window_start": "2015-02-01",
+    "entry_cap": "2026-03-11",
+    "probe": {
+      "matched": 20521,
+      "denominator": 21164,
+      "match_rate": 0.9696182196182196,
+      "match_stats": {
+        "unmatched_8k": 445,
+        "dropped_by_rule2_only": 374,
+        "multi_8k_periods": 1065,
+        "same_day": 6818,
+        "periods_without_8k": 643
+      },
+      "f_minus_a_days_p10_p50_p90": [
+        0.0,
+        1.0,
+        20.0
+      ],
+      "after_close_acceptances": 8740,
+      "filing_same_day_as_8k": 6818,
+      "window": "2015-02-01..2026-03-11",
+      "fork": "PASS"
+    },
+    "diagnostics": {
+      "sue_e_a_h20_net_mean_ann": -0.10288398634169177,
+      "sue_e_a_filing_gt30d_after_reaction": 379,
+      "sue_e_a_filing_clock": {
+        "n_events": 19467,
+        "net_mean_ann": -0.012687754264431483,
+        "p_boot": 0.6462
+      },
+      "sue_r_a_q4_negative_revenue_skipped_all_periods": 50,
+      "sue_r_a_h20_net_mean_ann": -0.16591968103696686,
+      "sue_r_a_filing_gt30d_after_reaction": 250,
+      "sue_r_a_filing_clock": {
+        "n_events": 17315,
+        "net_mean_ann": -0.03144162681571019,
+        "p_boot": 0.811
+      },
+      "ear_a_h20_net_mean_ann": -0.12222178640746159,
+      "ear_a_filing_clock": {
+        "n_events": 20408,
+        "net_mean_ann": -0.010431928219136796,
+        "p_boot": 0.637
+      }
+    }
+  },
+  "caveats": [
+    "SUE is information-PIT: the 10-Q value is used at the 8-K date. The press-release figure can differ (rarely) from the first-filed 10-Q figure. Matching rule 2 keeps an 8-K only if a filing follows within 60 days, which a real-time trader cannot know (spec \u00a73).",
+    "Current S&P 500 membership (survivorship). Results are biased in favor of finding drift in survivors; a negative is conservative.",
+    "Low power (spec \u00a77): a FAIL rules out only effects near or above the MDE80.",
+    "Daily closes only; no intraday or open prices."
+  ]
+}
