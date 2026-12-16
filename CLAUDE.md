@@ -75,6 +75,8 @@ strategy claim through an honest, costed, PIT-correct gate.
 - SEC share counts are as-filed; the price store is split-adjusted. Any `shares × price` must first
   put shares on the price basis (`splits.SplitAdjuster`); a name without a split cache is excluded,
   never mis-sized.
+- A holding window that starts on a month-end ends on a month-end (`signal_panel.forward_return`).
+  `pd.DateOffset(months=n)` alone stops it 1-3 days early after a short month.
 
 ## Edge status (validated-edge phase — EIGHT honest NEGATIVES; hunt CLOSED)
 No demonstrated edge on free data in any testable signal class — cross-sectional (`signal-eval`),
@@ -82,6 +84,7 @@ time-series (`ts-eval`), or event-time (`pead-eval`):
 - **#1 Momentum** (~11yr): ~0 IC. 12-0 (plain 12-month return, `src/research/signal_panel.py`) is
   reproducible via `signal-eval`. The 12-1/6-1/sector-neutral variants were reported (all fail) from a
   since-deleted branch and are not reproducible from `main`.
+  **Corrected under errata (2026-12-16, month-end windows): IC +0.0007/t=0.04 → +0.0010/t=0.06. Still FAIL.**
 - **#2 Value/Quality** on deep true-PIT SEC data: Value's thin lead was a small-sample mirage
   (IC +0.036/t=1.58 → +0.014/t=1.11); Quality flat. Closes "needs more data."
   **Corrected under errata (2026-09-26, split-basis + duration fixes): Value IC +0.014/t=1.11 →
@@ -89,12 +92,15 @@ time-series (`ts-eval`), or event-time (`pead-eval`):
   isolation: Quality reproduces published numbers exactly as a control, Value flips to −0.007/t=−0.44
   under the split fix alone, before any duration-fix effect); Quality unchanged (~0). Still FAIL.**
   See `docs/research/2026-09-26-split-basis-errata.md`.
+  **Corrected again (2026-12-16, month-end windows): Value −0.0165/t=−1.09, Quality +0.0004/t=0.04. Still FAIL.**
 - **#3 New q-leg inputs** (gross profitability, net issuance, asset growth), pre-registered + Bonferroni
   bar: all flat, best t=0.73, none clears |t|=2.0. Closes "needs new inputs." See
   `docs/research/2026-06-09-new-factor-inputs-results.md`.
   **Corrected under errata (2026-09-26): gross_profitability t=0.73→0.44, net_issuance t=0.11→−0.26,
   asset_growth t=−0.04→−0.17. Still all FAIL, none near the bar.** See
   `docs/research/2026-09-26-split-basis-errata.md`.
+  **Corrected again (2026-12-16, month-end windows): gross_profitability t=0.29, net_issuance t=−0.46,
+  asset_growth t=−0.15. Still all FAIL.**
 
 **Survivorship-kill spike (2026-06-09): NO-GO on free data** — membership reconstruction PASS, but
 delisted-price coverage only 56% and non-random (`docs/research/2026-06-09-survivorship-free-sp500-spike.md`).
@@ -150,7 +156,8 @@ negatives table (now eight). Active investment in this project has STOPPED.
   (`docs/research/2026-09-26-split-basis-errata.md`) **and 3-month/YTD durations**
   (`docs/research/2026-09-25-sec-duration-contamination-check.md`) **re-run on studies #2/#3/#5 —
   no verdict flipped to PASS; corrected numbers are now canonical (see "Errata results" sections in
-  both docs).**
+  both docs).** **Errata closed (2026-12-16): month-end holding windows** (`docs/research/2026-12-16-forward-return-month-end-errata.md`)
+  **re-run on studies #1/#2/#3 — no verdict changed; these numbers are now canonical.**
 - **Candidate claims** (listed, not scheduled; listing ≠ reopening): `docs/research/2026-09-26-candidate-claims.md`
   (C1 tested and CLOSED 2026-11-08: all FAIL. DCA RSI(2) timing, #7, tested and CLOSED
   2026-11-25: FAIL. Low volatility, #8, tested and CLOSED 2026-12-16: FAIL. No open free-data claim remains.)

@@ -91,3 +91,11 @@ Mid-run choices, one line each, with the reason.
 - Review before the run (11 findings). Auto-fix: stricter mean-spread condition for X1/X2 (1), beta-error text and spread alpha (2), runner wiring tests (3), artifact content (4), save before print (5), power and error-limit text (6, 7), extra fields (8), raw date check (9), P verdict in the no-effect test (10), locked-artifacts folder (11). Spec changes are in Amendment 1, committed before the run. The reviewer's four code mutations now fail the tests.
 - Locked run: FAIL on X1, X2 and P (lowvol-eval-20261216_120249.json, committed). The JSON and the panel file are also in `data/research/` of the main checkout, so the worktree can be removed.
 - Results page: study 8 added (3 rows) after PR 46 merged. The counts, axis limits and text checks in `tests/test_results_page.py` changed for the new rows; the expected values of studies 1-7 did not change.
+
+## 2026-12-16 forward-return-month-end (spec 2026-12-16-forward-return-month-end-design.md)
+- Fix: a holding window that starts on a calendar month-end ends with `MonthEnd(n)`; other dates keep `DateOffset`. Main alternative: pass the next observation date as the end. Not chosen: it needs a new parameter and is wrong when the horizon is not the spacing.
+- Study #1 was run with `--t-gate 2.0`. Reason: the gate was fixed at 2.0 in June, and the default is now 1.96 for one factor.
+- "Before" is the canonical number until today (2026-09-26 errata for #2 and #3). The old code gave the published numbers again with no difference, so the baseline files are not committed.
+- Not run again: the thin yfinance rows of study #1, and the isolation and power-simulation tables of the split-basis errata. They are not verdicts.
+- Results page: studies 1 to 3 read the new JSON files and link to the new errata document. Momentum now has a power block (18%), so the published 20% is removed from `PUBLISHED_POWER`. Two page counts changed (7 of 14 spreads are above zero before costs, 3 after), because asset growth moved from just below zero to just above zero. The file of study 1 in `locked-artifacts/` stays as the original record.
+- Test edits in `tests/test_results_page.py`: expected values of studies 1 to 3, the two counts, the 46% power limit, and the momentum power label. The task asked for this update.
