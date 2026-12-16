@@ -83,3 +83,12 @@ Mid-run choices, one line each, with the reason.
 - Ask-user, resolved 2026-12-16 (the user approved the README correction): README lines 19-20 and 73 said that every study was locked in a committed spec before any
   result. Git shows this for studies 4-7 only. Studies 1-2 have the same commit time for spec and
   result, and study 3 has both in commit df58df5.
+
+## 2026-12-16 share-date-tolerance
+- Choice: `valid_dates_mask` keeps a SEC fact if its filing is at most 31 days before its
+  `period_end`. The rule of PR 43 dropped every fact with a filing before `period_end`.
+- Reason: in the FY cache 24 share counts match the PR 43 rule. 22 have a gap of 1 to 19 days, mostly
+  a cover-page date rounded to the month end. The other two (ADBE 144 days, CL 309 days) are date
+  errors. The quarterly cache has no such rows.
+- It adds no look-ahead: a value is visible from its filing date, not from its `period_end`.
+- Effect: none on the stored caches or the published results. It applies at the next cache build.

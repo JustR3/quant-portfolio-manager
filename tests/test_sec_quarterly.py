@@ -227,8 +227,8 @@ def test_fetch_facts_quarterly_extreme_magnitude_value_kept(monkeypatch):
 
 
 class _FakeCompanyFiledBeforePeriodEnd:
-    """A filed date earlier than its own period_end is impossible in reality (a
-    filer error) -- fetch_facts_quarterly drops it (look-ahead if kept), never crashes."""
+    """A filed date 90 days earlier than its own period_end is a filer error --
+    fetch_facts_quarterly drops it, never crashes. Small gaps are kept: see valid_dates_mask."""
 
     _df = pd.DataFrame(
         {

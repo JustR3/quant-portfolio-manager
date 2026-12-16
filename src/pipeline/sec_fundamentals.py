@@ -98,14 +98,23 @@ def duration_mask(df: pd.DataFrame, field: str) -> pd.Series:
     return (quarter | annual).fillna(False).astype(bool)
 
 
+# Some filers date the cover-page share count at the month end after the filing (KEY: filed
+# 2016-02-24, dated 2016-02-29). In the 2026-12 cache the gaps are 1-19 days; the two date errors
+# are 144 and 309 days.
+MAX_DAYS_FILED_BEFORE_PERIOD_END = 31
+
+
 def valid_dates_mask(df: pd.DataFrame) -> pd.Series:
-    """True where period_end and filing_date are real dates and filing_date >= period_end.
-    A fact "filed" before its own period ended is a filer error; kept, it would become visible to
-    a PIT as_of before the period exists (look-ahead). A NaT date makes numpy `max` return NaT and
-    silently diverges the pandas and prepared paths. Such rows are dropped before caching."""
+    """True where period_end and filing_date are real dates and the filing is at most
+    MAX_DAYS_FILED_BEFORE_PERIOD_END days before period_end.
+    A larger gap is a date error: its wrong, late period_end would hide newer values, because
+    selection takes the latest period_end. It is not look-ahead: visibility follows the filing
+    date. A NaT date makes numpy `max` return NaT and silently diverges the pandas and prepared
+    paths. Dropped rows never reach the cache."""
     pe = pd.to_datetime(df["period_end"])
     fd = pd.to_datetime(df["filing_date"])
-    return (pe.notna() & fd.notna() & (fd >= pe)).astype(bool)
+    tolerance = pd.Timedelta(days=MAX_DAYS_FILED_BEFORE_PERIOD_END)
+    return (pe.notna() & fd.notna() & (fd >= pe - tolerance)).astype(bool)
 
 
 def start_or_nat(v) -> pd.Timestamp:
