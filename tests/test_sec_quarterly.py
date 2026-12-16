@@ -226,9 +226,30 @@ def test_fetch_facts_quarterly_extreme_magnitude_value_kept(monkeypatch):
     assert ni.iloc[0]["value"] == 1e18
 
 
+def test_fetch_facts_quarterly_has_no_filing_date_tolerance(monkeypatch):
+    """The quarterly cache has no share counts, so a 5-day gap is dropped too."""
+    import edgar
+
+    row = pd.DataFrame(
+        {
+            "numeric_value": [5.0],
+            "fiscal_period": ["Q1"],
+            "period_end": pd.to_datetime(["2020-03-31"]),
+            "filing_date": pd.to_datetime(["2020-03-26"]),
+        }
+    )
+
+    class _Co:
+        def __init__(self, ticker):
+            self.facts = _FakeFacts(row)
+
+    monkeypatch.setattr(edgar, "Company", _Co)
+    assert sq.fetch_facts_quarterly("FAKE").empty
+
+
 class _FakeCompanyFiledBeforePeriodEnd:
-    """A filed date earlier than its own period_end is impossible in reality (a
-    filer error) -- fetch_facts_quarterly drops it (look-ahead if kept), never crashes."""
+    """A filed date 90 days earlier than its own period_end is a filer error --
+    fetch_facts_quarterly drops it, never crashes."""
 
     _df = pd.DataFrame(
         {
