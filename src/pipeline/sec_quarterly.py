@@ -21,7 +21,12 @@ from typing import Optional
 import numpy as np
 import pandas as pd
 
-from src.pipeline.sec_fundamentals import CONCEPT_MAP, start_or_nat, duration_mask
+from src.pipeline.sec_fundamentals import (
+    CONCEPT_MAP,
+    start_or_nat,
+    duration_mask,
+    valid_dates_mask,
+)
 
 QUARTERLY_CONCEPT_MAP = {
     # ProfitLoss fallback: some filers (e.g. CMI, IRM) switched tags ~2011; probe-driven,
@@ -83,6 +88,7 @@ def fetch_facts_quarterly(ticker: str) -> pd.DataFrame:
             sub = df[np.isfinite(numeric)]
             sub = sub[sub["fiscal_period"].isin(KEEP_PERIODS)]
             sub = sub[duration_mask(sub, field)]
+            sub = sub[valid_dates_mask(sub)]
             for _, r in sub.iterrows():
                 pe = pd.Timestamp(r["period_end"])
                 fd = pd.Timestamp(r["filing_date"])
