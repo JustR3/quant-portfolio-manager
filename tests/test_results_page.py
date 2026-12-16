@@ -36,8 +36,8 @@ def test_check_fails_when_the_page_is_stale(tmp_path, capsys):
 
 
 def test_every_study_is_present(rows):
-    assert {r["study"] for r in rows.values()} == set(range(1, 8))
-    assert len(rows) == 19  # 18 signals and rules; the DCA rule has two controls
+    assert {r["study"] for r in rows.values()} == set(range(1, 9))
+    assert len(rows) == 22  # 21 signals and rules; the DCA rule has two controls
 
 
 # Expected values are typed from the published documents, not from the JSON files.
@@ -54,6 +54,9 @@ def test_every_study_is_present(rows):
         ("ear_a", -0.0027, -0.0349, 0.0294, 4),
         ("dca_first", 0.00003, -0.00012, 0.00011, 5),
         ("dca_last", 0.00030, 0.00013, 0.00040, 5),
+        ("lowvol_x1", -0.043, -0.085, -0.002, 3),
+        ("lowvol_x2", -0.021, -0.057, 0.015, 3),
+        ("lowvol_p", 0.0039, -0.070, 0.078, 3),
     ],
 )
 def test_estimates_match_the_published_tables(
@@ -73,6 +76,8 @@ def test_estimates_match_the_published_tables(
         ("sue_e_a", 0.0047),
         ("sue_r_a", -0.0184),
         ("ear_a", -0.0071),
+        ("lowvol_x1", -0.2681),
+        ("lowvol_x2", -0.1868),
     ],
 )
 def test_net_spreads_match_the_published_tables(rows, row_id, net):
@@ -120,31 +125,31 @@ def test_published_power_matches_the_power_document():
 
 def test_page_text_about_costs_power_and_zero_is_true(rows):
     spreads = [r for r in rows.values() if r["gross"] is not None]
-    assert len(spreads) == 12
+    assert len(spreads) == 14
     assert sum(r["gross"] > 0 for r in spreads) == 6
     assert sum(r["net"] > 0 for r in spreads) == 2
     powers = [r["power"] for r in rows.values() if r["power"] is not None]
-    assert (f"{min(powers):.0%}", f"{max(powers):.0%}") == ("6%", "45%")
+    assert (f"{min(powers):.0%}", f"{max(powers):.0%}") == ("3%", "45%")
     excludes_zero = {r["id"] for r in rows.values() if r["lo"] > 0 or r["hi"] < 0}
-    assert excludes_zero == {"ear", "dca_last"}
+    assert excludes_zero == {"ear", "dca_last", "lowvol_x1"}
     assert page._pct(rows["ear"]["hi"]) == "−0.003%"
 
 
 def test_marks_fit_the_chart_axes(rows):
     """The limits are the ones in tools/results_page_template.html."""
     for r in rows.values():
-        low, high = (-0.05, 0.05) if r["unit"] == "ic" else (-0.10, 0.06)
+        low, high = (-0.09, 0.05) if r["unit"] == "ic" else (-0.10, 0.09)
         assert low <= r["lo"] and r["hi"] <= high, r["id"]
         if r["gross"] is not None:
             at_30_bps = r["gross"] - 3 * (r["gross"] - r["net"])
-            assert -0.14 <= at_30_bps and r["gross"] <= 0.06, r["id"]
+            assert -0.30 <= at_30_bps and r["gross"] <= 0.06, r["id"]
 
 
 def test_page_needs_no_network_and_has_a_table():
     html = (ROOT / "docs/index.html").read_text()
     assert not re.findall(r'(?:src=|<link[^>]+href=|url\(|@import)\s*["\']?http', html)
-    assert html.count("<tr data-row") == 19
+    assert html.count("<tr data-row") == 22
     payload = re.search(
         r'<script type="application/json" id="data">(.*?)</script>', html
     )
-    assert len(json.loads(payload.group(1))) == 19
+    assert len(json.loads(payload.group(1))) == 22

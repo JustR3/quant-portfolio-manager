@@ -17,7 +17,7 @@ An **honest point-in-time equity research harness** — three decoupled evaluati
 (`signal-eval` cross-sectional, `ts-eval` time-series, `pead-eval` event-time), two SEC PIT data
 pipelines (FY + quarterly), and integrity-guarded price stores — wrapped around a legacy
 factor → Black-Litterman portfolio tool with a walk-forward backtester. The edge hunt is CLOSED
-(seven pre-registered negatives, see below); the repo's standing job is **claim-tester**: put any
+(eight pre-registered negatives, see below); the repo's standing job is **claim-tester**: put any
 strategy claim through an honest, costed, PIT-correct gate.
 
 ## Run it
@@ -76,7 +76,7 @@ strategy claim through an honest, costed, PIT-correct gate.
   put shares on the price basis (`splits.SplitAdjuster`); a name without a split cache is excluded,
   never mis-sized.
 
-## Edge status (validated-edge phase — SEVEN honest NEGATIVES; hunt CLOSED)
+## Edge status (validated-edge phase — EIGHT honest NEGATIVES; hunt CLOSED)
 No demonstrated edge on free data in any testable signal class — cross-sectional (`signal-eval`),
 time-series (`ts-eval`), or event-time (`pead-eval`):
 - **#1 Momentum** (~11yr): ~0 IC. 12-0 (plain 12-month return, `src/research/signal_panel.py`) is
@@ -128,11 +128,17 @@ Closes the down-cap/survivorship lead until paid data is justified.
   `main.py dca-eval` — FAIL (gate: 90% CI lower bound of the annualised gain > 0 vs B and C).
   Vs B +0.003%/yr (CI −0.012%..+0.011%); vs C +0.030%/yr (CI +0.013%..+0.040%). CLOSED, no
   variants. See `docs/research/2026-11-25-dca-rsi2-timing-results.md`.
+- **#8 Low-volatility anomaly (2026-12-16, claim test):** the 10 least volatile current S&P 500 names
+  (252-day volatility), monthly, 2016-02 to 2026-05, via `main.py lowvol-eval` — ALL FAIL. Portfolio net
+  9.3%/yr vs SPY 16.0%/yr, beta 0.52, alpha +0.39%/yr (CI −7.0%..+7.8%, p=0.413 vs 0.0167). Rank IC raw
+  −0.043 (t=−2.03), beta-hedged −0.021 (t=−1.14). Power 3–10%; survivorship favours volatile names, so
+  the negative IC is NOT a reverse signal. CLOSED, no variants. See
+  `docs/research/2026-12-16-low-volatility-results.md`.
 
 ## Direction: PARKED (reframe executed 2026-06-10; stopping rule fired, counter 2 of 2)
 The pre-registered stopping rule (iters #5 AND #6 both negative → reframe, no relitigating)
 **fired** and the reframe is **done**: the README now leads with the harness identity and the
-seven-negatives table. Active investment in this project has STOPPED.
+negatives table (now eight). Active investment in this project has STOPPED.
 - **Standing job: claim-tester.** Any new strategy claim gets an afternoon through the relevant
   harness — pre-registered gate, realistic costs, PIT data — before it earns another minute.
 - **Errata protocol (adopted 2026-09-26).** A correctness fix (a data/pipeline bug, not a
@@ -147,11 +153,11 @@ seven-negatives table. Active investment in this project has STOPPED.
   both docs).**
 - **Candidate claims** (listed, not scheduled; listing ≠ reopening): `docs/research/2026-09-26-candidate-claims.md`
   (C1 tested and CLOSED 2026-11-08: all FAIL. DCA RSI(2) timing, #7, tested and CLOSED
-  2026-11-25: FAIL. No open free-data claim remains.)
+  2026-11-25: FAIL. Low volatility, #8, tested and CLOSED 2026-12-16: FAIL. No open free-data claim remains.)
 - **Reopening criteria (pre-registered):** a genuinely NEW data tier (paid survivorship-free,
   e.g. down-cap + delisted) AND a fresh pre-registration, treated as a new project with its own
   budget decision. Re-tuning any iter-1–6 parameter is p-hacking, not reopening.
-- **Deferred indefinitely:** a public write-up of the seven-negatives journey (user will decide
+- **Deferred indefinitely:** a public write-up of the negatives journey (user will decide
   later); BL view calibration, composites, automation — nothing earned them.
 
 ## Deferred (not built)

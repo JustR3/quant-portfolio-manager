@@ -174,3 +174,4 @@ One line per checkpoint. Newest at the bottom.
 - 2026-12-16 results page: tools/build_results_page.py + template, docs/index.html, docs/research/locked-artifacts/, tests/test_results_page.py (25 tests); checked in light, dark and phone width. Open: turn on GitHub Pages after the merge.
 - 2026-12-16 claim #8 tasks 1-2: spec pushed first (54a7f6f), then src/research/lowvol_eval.py, lowvol_command.py, main.py lowvol-eval (--probe), two optional arguments in results.evaluate_factor, README section, tests (truncation, hand-computed cost and beta, planted effect passes, no effect fails)
 - 2026-12-16 claim #8 task 3: independent review (11 findings, all fixed), spec Amendment 1 before the run (8859a56); suite 737 passed
+- 2026-12-16 claim #8 task 4: locked run one time, FAIL; results docs/research/2026-12-16-low-volatility-results.md, JSON in locked-artifacts, README/CLAUDE tables and results page updated (eight negatives)
