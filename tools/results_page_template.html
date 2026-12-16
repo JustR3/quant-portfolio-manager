@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seven strategy studies, no edge found</title>
+<meta name="description" content="Seven studies of stock market strategies on free data. None passed.">
+<link rel="icon" href="data:,">
+<style>
+:root {
+  color-scheme: light;
+  --surface: #ffffff; --ink: #191919; --muted: #666666;
+  --rule: #e2e2e2; --zero: #8a8a8a; --series: #257de0; --wash: #f5f7fa;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --surface: #191919; --ink: #efefef; --muted: #a6a6a6;
+    --rule: #333333; --zero: #8a8a8a; --series: #338ced; --wash: #222426;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--surface); color: var(--ink);
+  font: 17px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+main { max-width: 900px; margin: 0 auto; padding: 56px 20px 72px; }
+h1, h2 { font-family: Charter, "Iowan Old Style", Georgia, serif; font-weight: 600; text-wrap: balance; }
+h1 { font-size: clamp(2rem, 5.5vw, 3rem); line-height: 1.12; margin: 0 0 18px; letter-spacing: -.01em; }
+h2 { font-size: 1.6rem; line-height: 1.2; margin: 64px 0 10px; }
+h3 { font-size: 1rem; margin: 30px 0 2px; }
+p { max-width: 66ch; margin: 0 0 14px; }
+.unit, .note, figcaption { color: var(--muted); font-size: .9rem; }
+a { color: inherit; text-decoration-color: var(--series); text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--series); outline-offset: 2px; border-radius: 3px; }
+
+.plot { margin: 8px 0 0; }
+.study { font-size: .9rem; font-weight: 600; margin: 16px 0 2px; }
+.row, .axis { display: grid; grid-template-columns: 210px 1fr 72px; column-gap: 14px; align-items: center; }
+.row { min-height: 28px; font-size: .92rem; border-radius: 4px; }
+.row:hover, .row:focus-visible { background: var(--wash); }
+.row .value { text-align: right; font-variant-numeric: tabular-nums; }
+.track { position: relative; height: 28px; }
+.track i { position: absolute; display: block; }
+.grid { top: 0; bottom: 0; width: 1px; background: var(--rule); }
+.grid.zero { background: var(--zero); }
+.range { top: 13px; height: 2px; background: var(--series); border-radius: 1px; }
+.dot { top: 9px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--series); box-shadow: 0 0 0 2px var(--surface); }
+.dot.open { background: var(--surface); border: 2px solid var(--series); }
+.axis .track { height: 22px; font-size: .8rem; color: var(--muted); }
+.axis span { position: absolute; transform: translateX(-50%); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 18px 0 6px; }
+.controls input { width: 260px; max-width: 100%; accent-color: var(--series); }
+.controls output { font-variant-numeric: tabular-nums; font-weight: 600; }
+.legend { display: flex; gap: 20px; font-size: .9rem; color: var(--muted); margin-top: 10px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 7px; background: var(--series); }
+.legend i.open { background: var(--surface); border: 2px solid var(--series); }
+
+.scroll { overflow-x: auto; margin-top: 14px; }
+table { border-collapse: collapse; width: 100%; font-size: .86rem; }
+th, td { white-space: nowrap; text-align: left; padding: 6px 12px 6px 0; border-bottom: 1px solid var(--rule); font-weight: 400; vertical-align: top; }
+thead th { color: var(--muted); vertical-align: bottom; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.group th { font-weight: 600; padding-top: 20px; }
+.group a { font-weight: 400; margin-left: 10px; }
+#tip {
+  position: fixed; z-index: 2; max-width: 290px; padding: 9px 12px; pointer-events: none;
+  background: var(--surface); border: 1px solid var(--zero); border-radius: 6px; font-size: .86rem; line-height: 1.4;
+}
+#tip strong { display: block; font-variant-numeric: tabular-nums; }
+#tip span { display: block; color: var(--muted); }
+ul { padding-left: 1.2em; max-width: 66ch; }
+li { margin-bottom: 8px; }
+@media (max-width: 620px) {
+  main { padding-top: 32px; }
+  .row, .axis { grid-template-columns: 1fr 64px; }
+  .row { padding: 4px 0; }
+  .row .name { grid-column: 1 / -1; line-height: 1.2; }
+}
+</style>
+</head>
+<body>
+<main>
+<h1>I tested 18 stock market signals and rules. None passed.</h1>
+<p>The tests are in seven studies of US stocks and funds, with free data and trading costs. Each study had a fixed rule for pass or fail. For studies 4 to 7, the commit history shows the rule before the result. For studies 1 to 3, I committed the rule and the result together, so the history cannot show the order.</p>
+<p>The repository also has tests of stop-loss rules and of a diversification portfolio. Those did not pass, and they are not in this count.</p>
+<p>The code is in the <a href="https://github.com/JustR3/quant-portfolio-manager">quant-portfolio-manager repository</a>.</p>
+
+<h2>Almost every interval includes zero</h2>
+<p>A dot is the estimate. The line is its confidence interval. A useful signal has its full line to the right of zero.</p>
+
+<h3>Stock ranking signals</h3>
+<p class="unit">Rank correlation between the signal and the next month's return, with 95% intervals. Zero means no skill. The intervals are for one test at a time. The pass rules of studies 3 to 6 are stricter, because each study has several tests.</p>
+<figure class="plot" id="plot-ic" style="margin-inline:0"></figure>
+
+<h3>Timing and event strategies</h3>
+<p class="unit">Extra return per year after costs, with 95% intervals (90% for monthly purchase timing).</p>
+<figure class="plot" id="plot-ret" style="margin-inline:0"></figure>
+<p class="note" style="margin-top:14px">Two intervals do not include zero. The price reaction after SEC filings is on the wrong side: its upper end is just below zero. The RSI(2) purchase rule beat the last day of the month by 0.03% per year, but it did not beat the first day, and it had to beat both.</p>
+
+<h2>Costs turn most small gains into losses</h2>
+<p>These 12 strategies buy the stocks with the best signal and sell short the stocks with the worst. Move the slider to change the cost of each buy or sell.</p>
+<div class="controls">
+  <label for="bps">Cost of each buy or sell</label>
+  <input id="bps" type="range" min="0" max="30" step="1" value="10">
+  <output for="bps" id="bps-out"></output>
+</div>
+<p id="cost-summary"></p>
+<div class="legend"><span><i class="open"></i>Before costs</span><span><i></i>After costs</span></div>
+<figure class="plot" id="plot-cost" style="margin-inline:0"></figure>
+<p class="note" style="margin-top:14px">Return spread per year. The studies used 10 basis points (0.10%). Other values show sensitivity only, and they do not change a verdict. The cost to borrow shares for a short sale is not included. The timing rules and the purchase rule are not here, because they do not hold a long and a short group.</p>
+
+<h2>All results</h2>
+<p>A test also had other conditions, such as a steady pattern from the worst to the best group. The write-ups list them.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Table of all results">
+<table>
+<thead><tr><th scope="col">Signal or rule</th><th scope="col">Data</th><th scope="col" class="num">Estimate</th><th scope="col" class="num">Interval</th><th scope="col" class="num">Result</th><th scope="col" class="num">Needed to pass</th><th scope="col" class="num">Spread after costs</th><th scope="col" class="num">Power</th></tr></thead>
+__TABLE__
+</table>
+</div>
+<p class="note" style="margin-top:14px">Estimates for studies 1 to 3 are rank correlations. The others are extra returns per year. For studies 4 to 6, the extra return removes the effect of the market, so in studies 5 and 6 it differs from the spread after costs. Power is the chance to detect a realistic effect: a correlation of 0.02 for studies 1 to 3, 1% per year for study 4, and 2% per year for studies 5 and 6. A dash means that the number does not apply or was not published.</p>
+
+<h2>What these results cannot show</h2>
+<ul>
+<li><strong>They do not prove that no edge exists.</strong> The studies had a low chance to find a realistic effect, between 6% and 45% where it was measured.</li>
+<li><strong>The stock list is today's S&amp;P 500.</strong> Companies that failed or left the index are missing, so the stock studies have survivorship bias.</li>
+<li><strong>I found three data errors after the first results.</strong> I corrected them and ran the affected studies (2, 3 and 5) again with the same settings. The new run of study 2 also has one more year of data. This page shows the corrected numbers. No verdict changed.</li>
+</ul>
+</main>
+<div id="tip" role="tooltip" hidden></div>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+"use strict";
+const rows = JSON.parse(document.getElementById("data").textContent);
+const tip = document.getElementById("tip");
+const signed = (v, d) => {
+  const t = Math.abs(v).toFixed(d);
+  return Number(t) === 0 ? t : (v > 0 ? "+" : "−") + t;
+};
+// A small value that is not zero must not show as zero.
+const pct = (v, d = 1) => signed(v * 100, v !== 0 && Math.abs(v * 100) < 0.5 * 10 ** -d ? 3 : d) + "%";
+const show = (r, v) => r.unit === "ic" ? signed(v, 3) : pct(v, r.study === 7 ? 3 : 1);
+const el = (tag, cls, text) => {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text !== undefined) n.textContent = text;
+  return n;
+};
+
+function hideTip() { tip.hidden = true; }
+function showTip(lines, x, y) {
+  tip.replaceChildren(el("strong", "", lines[0]), ...lines.slice(1).map(t => el("span", "", t)));
+  tip.hidden = false;
+  const b = tip.getBoundingClientRect();
+  tip.style.left = Math.max(8, Math.min(x + 14, innerWidth - b.width - 8)) + "px";
+  tip.style.top = (y + 16 + b.height > innerHeight ? Math.max(8, y - b.height - 12) : y + 16) + "px";
+}
+
+function plot(id, data, [min, max], ticks, label, draw, value, lines) {
+  const root = document.getElementById(id);
+  const at = v => (v - min) / (max - min) * 100 + "%";
+  const grid = track => ticks.forEach(t => {
+    const g = el("i", t === 0 ? "grid zero" : "grid");
+    g.style.left = at(t);
+    track.append(g);
+  });
+  const out = [];
+  let study = 0;
+  for (const r of data) {
+    if (r.study !== study) out.push(el("div", "study", `${r.study}. ${r.title}`));
+    study = r.study;
+    const row = el("div", "row"), track = el("div", "track");
+    row.tabIndex = 0;
+    row.setAttribute("role", "img");
+    row.setAttribute("aria-label", `${r.name}: ${lines(r).join(", ")}`);
+    grid(track);
+    draw(r, track, at);
+    row.append(el("div", "name", r.name), track, el("div", "value", value(r)));
+    row.addEventListener("pointermove", e => showTip(lines(r), e.clientX, e.clientY));
+    row.addEventListener("pointerleave", hideTip);
+    row.showTip = () => {
+      const b = track.getBoundingClientRect();
+      if (row.matches(":focus-visible")) showTip(lines(r), b.left, b.bottom - 10);
+    };
+    row.addEventListener("focus", row.showTip);
+    row.addEventListener("blur", hideTip);
+    row.addEventListener("click", e => showTip(lines(r), e.clientX, e.clientY));
+    out.push(row);
+  }
+  const axis = el("div", "axis"), scale = el("div", "track");
+  axis.setAttribute("aria-hidden", "true");
+  ticks.forEach(t => {
+    const s = el("span", "", label(t));
+    s.style.left = at(t);
+    scale.append(s);
+  });
+  if (!matchMedia("(max-width: 620px)").matches) axis.append(el("div"));
+  axis.append(scale, el("div"));
+  out.push(axis);
+  root.replaceChildren(...out);
+}
+
+const mark = (track, cls, left, width) => {
+  const m = el("i", cls);
+  m.style.left = left;
+  if (width) m.style.width = width;
+  track.append(m);
+};
+const drawRange = (r, track, at) => {
+  mark(track, "range", at(r.lo), `calc(${at(r.hi)} - ${at(r.lo)})`);
+  mark(track, "dot", at(r.est));
+};
+const rangeLines = r => [
+  `${show(r, r.est)} (${show(r, r.lo)} to ${show(r, r.hi)})`,
+  `${r.ci}% interval, ${r.window}, ${r.sample}`,
+  `Result: ${r.stat.replace("-", "−")}. Needed: ${r.gate}.`,
+];
+
+const slider = document.getElementById("bps");
+const spreads = rows.filter(r => r.gross !== null);
+const net = r => r.gross - (r.gross - r.net) * slider.value / 10;
+function drawCosts() {
+  const bps = Number(slider.value);
+  const positive = spreads.filter(r => net(r) > 0).length;
+  document.getElementById("bps-out").textContent = `${bps} basis points`;
+  document.getElementById("cost-summary").textContent =
+    `At ${bps} basis points, ${positive} of ${spreads.length} spreads are above zero.`;
+  slider.setAttribute("aria-valuetext", document.getElementById("cost-summary").textContent);
+  plot("plot-cost", spreads, [-.14, .06], [-.12, -.08, -.04, 0, .04], v => pct(v, 0),
+    (r, track, at) => {
+      mark(track, "range", at(net(r)), `calc(${at(r.gross)} - ${at(net(r))})`);
+      mark(track, "dot open", at(r.gross));
+      mark(track, "dot", at(net(r)));
+    },
+    r => pct(net(r)),
+    r => [`${pct(net(r))} per year after costs`, `${pct(r.gross)} per year before costs`]);
+}
+function drawAll() {
+  plot("plot-ic", rows.filter(r => r.unit === "ic"), [-.05, .05], [-.04, -.02, 0, .02, .04],
+    v => signed(v, 2), drawRange, r => show(r, r.est), rangeLines);
+  plot("plot-ret", rows.filter(r => r.unit === "ret"), [-.1, .06], [-.08, -.04, 0, .04],
+    v => pct(v, 0), drawRange, r => show(r, r.est), rangeLines);
+  drawCosts();
+}
+slider.addEventListener("input", drawCosts);
+matchMedia("(max-width: 620px)").addEventListener("change", drawAll);
+addEventListener("scroll", () => {
+  hideTip();
+  document.activeElement.showTip?.();  // keep the tooltip of the row with keyboard focus
+}, { passive: true });
+drawAll();
+</script>
+</body>
+</html>

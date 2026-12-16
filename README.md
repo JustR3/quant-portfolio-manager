@@ -23,6 +23,13 @@ honored when it fired.
 
 ## The headline result: seven honest negatives
 
+The [results page](https://justr3.github.io/quant-portfolio-manager/) shows these studies as interactive
+charts. Its source is `docs/index.html`, which also opens in a browser without a server. After a change to a study artifact, build it again:
+
+```bash
+uv run python tools/build_results_page.py
+```
+
 | # | Study | Signal class | Verdict | Write-up |
 |---|-------|--------------|---------|----------|
 | 1 | Momentum (12-0 reproducible via `signal-eval`; 12-1, 6-1 and sector-neutral were reported from a since-deleted branch and are not reproducible from `main`) | Cross-sectional | ~0 IC over ~11yr; reported to fail in every variant | [signal-isolation results](docs/research/2026-06-07-signal-isolation-results.md) |

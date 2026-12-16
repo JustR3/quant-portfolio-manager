@@ -65,3 +65,21 @@ Mid-run choices, one line each, with the reason.
 - Scope note: the 2 asserts in `tools/download_div_universe.py:64` and
   `tools/download_ts_universe.py:30` stay. They are one-off download scripts, not production code,
   and the global rule allows `assert` in development scripts.
+
+## 2026-12-16 results-page
+- Choice: a static page, `docs/index.html`, built from committed artifacts. The user chose it over
+  Streamlit: it opens at once, and a free Streamlit app sleeps after 12 hours without visits.
+- `docs/research/locked-artifacts/` holds unchanged copies of the JSON files of studies 1, 4 and 6.
+  They were only in `data/research/`, which is not in git. The study 7 file was lost that way.
+- The momentum interval is −0.0355 to +0.0369. The power document
+  (2026-09-26-harness-power-and-positive-controls) shows −0.0336 to +0.0350, because it used the
+  rounded t of 0.04. The verdict does not change. That document is not edited.
+- The build stops if an artifact has a verdict other than FAIL, because the page text says that none passed.
+- Publishing: GitHub Pages from `main`, folder `/docs`, after the merge. No CI change.
+- Review triage (independent reviewer, 13 findings). Auto-fix: page text on rule timing, other tests,
+  data errors, borrow cost and single-test intervals; power for studies 1 and 4; the near-zero EAR
+  bound; verdict and NaN checks; tap tooltip; slider announcement; 4 tests; README link. No-op: the
+  chart rows stay keyboard stops, because the row tooltip holds values that the table does not have.
+- Ask-user: README lines 19-20 and 73 say that every study was locked in a committed spec before any
+  result. Git shows this for studies 4-7 only. Studies 1-2 have the same commit time for spec and
+  result, and study 3 has both in commit df58df5.

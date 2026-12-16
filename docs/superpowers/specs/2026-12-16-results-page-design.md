@@ -7,7 +7,7 @@ An interviewer opens one link and understands the seven studies in two minutes. 
 published numbers. It does not compute a new result and it does not reopen the edge hunt.
 
 ## Content
-1. The answer: seven studies, 19 tests, no test passed its gate.
+1. The answer: seven studies, 18 signals and rules, none passed its gate.
 2. Estimates with confidence intervals, in two panels, because the units differ: rank IC (studies 1-3)
    and alpha or gain per year (studies 4-7).
 3. Return spread per year before and after costs (studies 1-3, 5, 6). A slider changes the cost per
