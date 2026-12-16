@@ -80,6 +80,6 @@ Mid-run choices, one line each, with the reason.
   data errors, borrow cost and single-test intervals; power for studies 1 and 4; the near-zero EAR
   bound; verdict and NaN checks; tap tooltip; slider announcement; 4 tests; README link. No-op: the
   chart rows stay keyboard stops, because the row tooltip holds values that the table does not have.
-- Ask-user: README lines 19-20 and 73 say that every study was locked in a committed spec before any
+- Ask-user, resolved 2026-12-16 (the user approved the README correction): README lines 19-20 and 73 said that every study was locked in a committed spec before any
   result. Git shows this for studies 4-7 only. Studies 1-2 have the same commit time for spec and
   result, and study 3 has both in commit df58df5.
