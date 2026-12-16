@@ -1,3 +1,5 @@
+from datetime import datetime
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -97,6 +99,13 @@ def _end_date(as_of, horizon_months):
 )
 def test_forward_return_window_end(as_of, horizon, end):
     assert _end_date(as_of, horizon) == end
+
+
+def test_forward_return_accepts_datetime_and_datetime64():
+    s = _daily_series("2016-01-01", 100)
+    expected = sp.forward_return(s, pd.Timestamp("2016-02-29"), 1)
+    for as_of in (datetime(2016, 2, 29), np.datetime64("2016-02-29")):
+        assert sp.forward_return(s, as_of, 1) == expected
 
 
 @pytest.mark.parametrize(("frequency", "horizon"), [("monthly", 1), ("quarterly", 3)])

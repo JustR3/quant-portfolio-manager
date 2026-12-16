@@ -3,6 +3,11 @@
 - **Date:** 2026-12-16
 - **Status:** fixed, and studies #1, #2 and #3 were run again. **All six factors still FAIL.** The
   corrected numbers below are canonical.
+- **Original studies:** [#1](2026-06-07-signal-isolation-results.md),
+  [#2](2026-06-08-deep-fundamentals-results.md), [#3](2026-06-09-new-factor-inputs-results.md).
+  Earlier errata for #2 and #3: [split basis](2026-09-26-split-basis-errata.md).
+- **Pass rule:** a factor passes only if the mean IC is positive, |t| is at or above the gate, the
+  deciles are broadly monotone, and the net long-short Sharpe is above 0.
 - **Spec:** `docs/superpowers/specs/2026-12-16-forward-return-month-end-design.md`
 - **Protocol:** errata (CLAUDE.md). No parameter, window, universe or gate changed.
 
@@ -19,8 +24,8 @@ February, April, June, September and November.
 | #2: 2015-01 to 2026-03 | 135 | 56 | 41 | 53 of 2,828 (1.9%) |
 | #3: 2016-01 to 2026-05 | 125 | 52 | 38 | 49 of 2,602 (1.9%) |
 
-Most affected windows lose one day. Four windows in each study (the starts at the end of February,
-in some years) lose three days. The other short month-ends lose only weekend days or holidays.
+Most affected windows (31, 33 and 31) lose one day. Some starts at the end of February lose two days
+(3, 4 and 3 windows) or three days (4 in each study). The other short month-ends lose only weekend days or holidays.
 "Windows" counts the monthly cross-sections. The counts use the trading days of AAPL in the price store.
 
 ## Fix
@@ -32,7 +37,8 @@ compound to the return of the full period.
 ## Method
 
 1. The old code was run again on the stored data. It gave every published IC, decile, spread and count
-   exactly (largest difference 0.0). Thus the differences below come only from this fix.
+   exactly (largest difference 0.0). The old code is commit `e5b897c`, so a reader with the price and SEC
+   stores can repeat this check. Thus the differences below come only from this fix.
 2. The same commands were run with the fixed code. Factor values and observation counts did not change.
 3. On the window of study #3, the stock returns changed for 38 month-ends only, all of them in the five
    months above. The median change of an affected stock return was 0.94 percentage points.
@@ -83,6 +89,9 @@ uv run ./main.py signal-eval --factors gross_profitability,net_issuance,asset_gr
 The original command of study #1 had no `--t-gate`, because the gate was then fixed at 2.0. The default
 is now 1.96 for one factor, so `--t-gate 2.0` keeps the original gate.
 
+The commands need the local price, split and SEC stores, which are not in git. They write
+`data/research/signal-eval-<time>.json`; the committed copies have the prefix `monthend-`.
+
 ## Not run again
 
 - Study #1's thin yfinance value and quality rows (2022 to 2026). Study #2 replaced them.
@@ -90,5 +99,6 @@ is now 1.96 for one factor, so `--t-gate 2.0` keeps the original gate.
   `2026-09-26-split-basis-errata.md`. They used the old window ends. They explain the split-basis fix and
   the power of the gate, and they are not verdicts.
 - The last window of study #3 starts on 2026-05-31, but the price store ends on 2026-06-05, so that
-  window has five trading days. This is the same as in the original run. The errata protocol does not
-  allow a window change.
+  window has five trading days. Two names end earlier: HOLX on 2026-04-07 and CTRA on 2026-05-07, so
+  one window of each stops early. This is the same as in the original runs. The errata protocol does
+  not allow a window or universe change.

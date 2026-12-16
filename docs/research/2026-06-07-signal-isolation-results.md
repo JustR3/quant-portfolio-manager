@@ -26,6 +26,7 @@ calibration.
 
 > **Errata note (2026-12-16).** Holding windows that started on a short month-end stopped 1 to 3 days
 > early. After the fix, momentum IC is **+0.0010 (t +0.06)** and its net L-S Sharpe is +0.08.
+> The study #2 values in the note above changed too: value IC −0.0165 (t −1.09), quality IC +0.0004 (t +0.04).
 > Still FAIL. These values are canonical: `2026-12-16-forward-return-month-end-errata.md`.
 
 ## Commands run

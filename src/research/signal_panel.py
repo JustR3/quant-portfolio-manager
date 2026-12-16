@@ -59,8 +59,10 @@ def forward_return(
 
     A month-end as_of ends on a month-end. DateOffset alone keeps the day number, so
     2016-02-29 would end on 2016-03-29 and no window would contain the last days of March.
+    Month-end means the calendar month-end (the observation_dates grid), not the last trading day.
     Returns NaN if there is no genuinely future price within the horizon.
     """
+    as_of = pd.Timestamp(as_of)
     p0_s = prices[prices.index <= as_of]
     if p0_s.empty:
         return np.nan

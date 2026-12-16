@@ -46,6 +46,9 @@ IC 0, 25% ± 7% at IC 0.02, 70% at IC 0.05. That agrees with the analytic power@
 
 ## Retrospective power of the five published studies
 
+> **Note (2026-12-16).** This table keeps the values published in June. The corrected estimates and power
+> of studies #1 to #3 are in `2026-12-16-forward-return-month-end-errata.md`.
+
 Derived from each study's **published** estimate and t-stat (SE = estimate / t); not a re-run.
 
 | Study / statistic | Estimate | 95% CI | MDE80 | Reference | Power @ ref |
