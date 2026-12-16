@@ -44,6 +44,7 @@ STUDIES = {
         "Monthly purchase timing",
         "docs/research/2026-11-25-dca-rsi2-timing-results.md",
     ),
+    8: ("Low volatility", "docs/research/2026-12-16-low-volatility-results.md"),
 }
 
 NAMES = {
@@ -234,6 +235,56 @@ def _dca_rows() -> list[dict]:
     return rows
 
 
+def _lowvol_rows() -> list[dict]:
+    """Study 8: two ranking tests and one portfolio test in one artifact."""
+    path = ROOT / LOCKED / "lowvol-eval-20261216_120249.json"
+    data = json.loads(path.read_text())
+    for record in (data, data["X1"], data["X2"], data["P"]):
+        require_fail(record)
+    rows = []
+    for key, name in (
+        ("X1", "Low volatility, raw return"),
+        ("X2", "Low volatility, market removed"),
+    ):
+        f = data[key]
+        rows.append(
+            _row(
+                8,
+                f"lowvol_{key.lower()}",
+                name,
+                unit="ic",
+                est=f["ic"]["mean_ic"],
+                lo=f["power"]["ci95"][0],
+                hi=f["power"]["ci95"][1],
+                stat=f"t = {f['ic']['t_stat']:.2f}",
+                gate="t ≥ 2.4",
+                gross=f["gross_spread"]["ann_mean"],
+                net=f["net_spread"]["ann_mean"],
+                power=f["power"]["power_at_ref"],
+                window="2016–2026",
+                sample=f"{f['ic']['n_periods']} months",
+            )
+        )
+    p = data["P"]
+    rows.append(
+        _row(
+            8,
+            "lowvol_p",
+            "10 least volatile stocks",
+            unit="ret",
+            est=p["alpha"] * TRADING_DAYS,
+            lo=p["power"]["ci95"][0],
+            hi=p["power"]["ci95"][1],
+            stat=f"p = {p['p_boot']:.3f}",
+            gate="p < 0.017",
+            power=p["power"]["power_at_ref"],
+            window="2016–2026",
+            sample=f"{p['n_days']:,} days",
+        )
+    )
+    return rows
+
+
 def load_rows() -> list[dict]:
     return [
         *_factor_rows(1, LOCKED + "signal-eval-20260607_221448.json", "t ≥ 2.0"),
@@ -243,6 +294,7 @@ def load_rows() -> list[dict]:
         *_event_rows(5, ERRATA + "pead-eval-20260927_012711-q4neg.json"),
         *_event_rows(6, LOCKED + "c1-eval-20261108_123431.json"),
         *_dca_rows(),
+        *_lowvol_rows(),
     ]
 
 
