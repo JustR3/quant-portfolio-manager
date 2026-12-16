@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Seven strategy studies, no edge found</title>
-<meta name="description" content="Seven studies of stock market strategies on free data. None passed.">
+<title>Eight strategy studies, no edge found</title>
+<meta name="description" content="Eight studies of stock market strategies on free data. None passed.">
 <link rel="icon" href="data:,">
 <style>
 :root {
@@ -82,8 +82,8 @@ li { margin-bottom: 8px; }
 </head>
 <body>
 <main>
-<h1>I tested 18 stock market signals and rules. None passed.</h1>
-<p>The tests are in seven studies of US stocks and funds, with free data and trading costs. Each study had a fixed rule for pass or fail. For studies 4 to 7, the commit history shows the rule before the result. For studies 1 to 3, I committed the rule and the result together, so the history cannot show the order.</p>
+<h1>I tested 21 stock market signals and rules. None passed.</h1>
+<p>The tests are in eight studies of US stocks and funds, with free data and trading costs. Each study had a fixed rule for pass or fail. For studies 4 to 8, the commit history shows the rule before the result. For studies 1 to 3, I committed the rule and the result together, so the history cannot show the order.</p>
 <p>The repository also has tests of stop-loss rules and of a diversification portfolio. Those did not pass, and they are not in this count.</p>
 <p>The code is in the <a href="https://github.com/JustR3/quant-portfolio-manager">quant-portfolio-manager repository</a>.</p>
 
@@ -91,16 +91,18 @@ li { margin-bottom: 8px; }
 <p>A dot is the estimate. The line is its confidence interval. A useful signal has its full line to the right of zero.</p>
 
 <h3>Stock ranking signals</h3>
-<p class="unit">Rank correlation between the signal and the next month's return, with 95% intervals. Zero means no skill. The intervals are for one test at a time. The pass rules of studies 3 to 6 are stricter, because each study has several tests.</p>
+<p class="unit">Rank correlation between the signal and the next month's return, with 95% intervals. Zero means no skill. The intervals are for one test at a time. The pass rules of studies 3 to 6 and 8 are stricter, because each study has several tests.</p>
 <figure class="plot" id="plot-ic" style="margin-inline:0"></figure>
 
-<h3>Timing and event strategies</h3>
+<p class="note" style="margin-top:14px">One interval does not include zero, and it is on the wrong side: stocks with low volatility earned less than volatile stocks, before a correction for market risk. This is not a reverse signal. The stock list has only companies that are in the index today, and that favors volatile stocks that survived.</p>
+
+<h3>Timing, event and portfolio strategies</h3>
 <p class="unit">Extra return per year after costs, with 95% intervals (90% for monthly purchase timing).</p>
 <figure class="plot" id="plot-ret" style="margin-inline:0"></figure>
-<p class="note" style="margin-top:14px">Two intervals do not include zero. The price reaction after SEC filings is on the wrong side: its upper end is just below zero. The RSI(2) purchase rule beat the last day of the month by 0.03% per year, but it did not beat the first day, and it had to beat both.</p>
+<p class="note" style="margin-top:14px">Two intervals in this chart do not include zero. The price reaction after SEC filings is on the wrong side: its upper end is just below zero. The RSI(2) purchase rule beat the last day of the month by 0.03% per year, but it did not beat the first day, and it had to beat both.</p>
 
 <h2>Costs turn most small gains into losses</h2>
-<p>These 12 strategies buy the stocks with the best signal and sell short the stocks with the worst. Move the slider to change the cost of each buy or sell.</p>
+<p>These 14 strategies buy the stocks with the best signal and sell short the stocks with the worst. Move the slider to change the cost of each buy or sell.</p>
 <div class="controls">
   <label for="bps">Cost of each buy or sell</label>
   <input id="bps" type="range" min="0" max="30" step="1" value="10">
@@ -109,7 +111,7 @@ li { margin-bottom: 8px; }
 <p id="cost-summary"></p>
 <div class="legend"><span><i class="open"></i>Before costs</span><span><i></i>After costs</span></div>
 <figure class="plot" id="plot-cost" style="margin-inline:0"></figure>
-<p class="note" style="margin-top:14px">Return spread per year. The studies used 10 basis points (0.10%). Other values show sensitivity only, and they do not change a verdict. The cost to borrow shares for a short sale is not included. The timing rules and the purchase rule are not here, because they do not hold a long and a short group.</p>
+<p class="note" style="margin-top:14px">Return spread per year. The studies used 10 basis points (0.10%). Other values show sensitivity only, and they do not change a verdict. The cost to borrow shares for a short sale is not included. Most of the large loss of the two low-volatility spreads is not a cost: they are short volatile stocks, which rose the most. The timing rules, the purchase rule and the 10-stock portfolio are not here, because they do not hold a long and a short group.</p>
 
 <h2>All results</h2>
 <p>A test also had other conditions, such as a steady pattern from the worst to the best group. The write-ups list them.</p>
@@ -119,11 +121,11 @@ li { margin-bottom: 8px; }
 __TABLE__
 </table>
 </div>
-<p class="note" style="margin-top:14px">Estimates for studies 1 to 3 are rank correlations. The others are extra returns per year. For studies 4 to 6, the extra return removes the effect of the market, so in studies 5 and 6 it differs from the spread after costs. Power is the chance to detect a realistic effect: a correlation of 0.02 for studies 1 to 3, 1% per year for study 4, and 2% per year for studies 5 and 6. A dash means that the number does not apply or was not published.</p>
+<p class="note" style="margin-top:14px">Estimates for studies 1 to 3 and for the two rankings of study 8 are rank correlations. The others are extra returns per year. For studies 4 to 6 and the portfolio of study 8, the extra return removes the effect of the market, so in studies 5 and 6 it differs from the spread after costs. Power is the chance to detect a realistic effect: a correlation of 0.02 for the rankings, 1% per year for study 4 and the portfolio of study 8, and 2% per year for studies 5 and 6. A dash means that the number does not apply or was not published.</p>
 
 <h2>What these results cannot show</h2>
 <ul>
-<li><strong>They do not prove that no edge exists.</strong> The studies had a low chance to find a realistic effect, between 6% and 45% where it was measured.</li>
+<li><strong>They do not prove that no edge exists.</strong> The studies had a low chance to find a realistic effect, between 3% and 45% where it was measured.</li>
 <li><strong>The stock list is today's S&amp;P 500.</strong> Companies that failed or left the index are missing, so the stock studies have survivorship bias.</li>
 <li><strong>I found three data errors after the first results.</strong> I corrected them and ran the affected studies (2, 3 and 5) again with the same settings. The new run of study 2 also has one more year of data. This page shows the corrected numbers. No verdict changed.</li>
 </ul>
@@ -227,7 +229,7 @@ function drawCosts() {
   document.getElementById("cost-summary").textContent =
     `At ${bps} basis points, ${positive} of ${spreads.length} spreads are above zero.`;
   slider.setAttribute("aria-valuetext", document.getElementById("cost-summary").textContent);
-  plot("plot-cost", spreads, [-.14, .06], [-.12, -.08, -.04, 0, .04], v => pct(v, 0),
+  plot("plot-cost", spreads, [-.3, .06], [-.24, -.16, -.08, 0], v => pct(v, 0),
     (r, track, at) => {
       mark(track, "range", at(net(r)), `calc(${at(r.gross)} - ${at(net(r))})`);
       mark(track, "dot open", at(r.gross));
@@ -237,9 +239,9 @@ function drawCosts() {
     r => [`${pct(net(r))} per year after costs`, `${pct(r.gross)} per year before costs`]);
 }
 function drawAll() {
-  plot("plot-ic", rows.filter(r => r.unit === "ic"), [-.05, .05], [-.04, -.02, 0, .02, .04],
+  plot("plot-ic", rows.filter(r => r.unit === "ic"), [-.09, .05], [-.08, -.04, 0, .04],
     v => signed(v, 2), drawRange, r => show(r, r.est), rangeLines);
-  plot("plot-ret", rows.filter(r => r.unit === "ret"), [-.1, .06], [-.08, -.04, 0, .04],
+  plot("plot-ret", rows.filter(r => r.unit === "ret"), [-.1, .09], [-.08, -.04, 0, .04, .08],
     v => pct(v, 0), drawRange, r => show(r, r.est), rangeLines);
   drawCosts();
 }

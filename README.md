@@ -5,7 +5,7 @@
 ![Status](https://img.shields.io/badge/status-Parked%20(research%20artifact)-blue)
 ![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Linux-lightgrey)
 
-> **An honest point-in-time (PIT) equity research harness — and the seven negative
+> **An honest point-in-time (PIT) equity research harness — and the eight negative
 > results it produced.**
 
 This project set out to find tradable edge on free data with a factor → Black-Litterman pipeline.
@@ -13,16 +13,16 @@ It ended somewhere more valuable: a rigorously honest research harness — three
 evaluation gates, two SEC PIT data pipelines, integrity-guarded price stores — and a definitive
 answer to its own question:
 
-**There is no demonstrated edge on free, survivorship-biased US large-cap data — confirmed seven
+**There is no demonstrated edge on free, survivorship-biased US large-cap data — confirmed eight
 times, across every signal class that data can test.**
 
 The methodology is the product. Every study below had fixed signals, parameters, windows and
-pass/fail gates. Git shows that they were locked *before* the result for studies #4 to #7 only:
-studies #1 to #3 have the spec and the result committed together. Studies #3 to #6 were judged at
+pass/fail gates. Git shows that they were locked *before* the result for studies #4 to #8 only:
+studies #1 to #3 have the spec and the result committed together. Studies #3 to #6 and #8 were judged at
 multiple-testing-adjusted bars. Every study shipped with its verdict — including a stopping rule that was
 honored when it fired.
 
-## The headline result: seven honest negatives
+## The headline result: eight honest negatives
 
 The [results page](https://justr3.github.io/quant-portfolio-manager/) shows these studies as interactive
 charts. Its source is `docs/index.html`, which also opens in a browser without a server. After a change to a study artifact, build it again:
@@ -40,10 +40,11 @@ uv run python tools/build_results_page.py
 | 5 | PEAD / post-SEC-filing drift (SUE-E, SUE-R, EAR) | Event-time | All spreads *negative* net of costs; filing-reaction measure shows **reversal** (NW-t −2.04). **Corrected under errata: NW-t −2.04 → −1.96, still reversal; still FAIL. Addendum (2026-09-27, impossible imputed Q4 revenue): SUE-R −2.49% → −2.36%/yr, SUE-E and EAR unchanged; still FAIL** | [PEAD results](docs/research/2026-06-10-pead-event-drift-results.md), [errata](docs/research/2026-09-25-sec-duration-contamination-check.md) |
 | 6 | C1: announcement-date PEAD on the 8-K Item 2.02 clock (SUE-E-a, SUE-R-a, EAR-a) | Event-time | All FAIL (best p = 0.34 vs 0.0167). SUE-E-a net +0.47%/yr; the 8-K clock is a median 1 day earlier than the filing clock, so it adds little | [C1 results](docs/research/2026-11-08-c1-announcement-pead-results.md) |
 | 7 | DCA purchase timing: buy SPY on the first RSI(2) < 15 day of the month vs the first or last trading day (1993-2026, 405 months) | Time-series (purchase timing) | FAIL: the gate needs the 90% CI lower bound > 0 vs both controls. Vs the first day +0.003%/yr (CI −0.012% to +0.011%); vs the last day +0.030%/yr (CI +0.013% to +0.040%) | [DCA results](docs/research/2026-11-25-dca-rsi2-timing-results.md) |
+| 8 | Low-volatility anomaly: each month hold the 10 S&P 500 stocks with the lowest one-year volatility (2016-2026, 124 months) | Cross-sectional + portfolio | All FAIL. Portfolio 9.3%/yr net vs SPY 16.0%/yr; its beta is 0.52, and its alpha is +0.39%/yr (95% CI −7.0% to +7.8%, p = 0.413 vs 0.0167). Rank IC raw −0.043 (t = −2.03), beta-hedged −0.021 (t = −1.14). The current-members universe favours volatile stocks, so this is not a reverse signal | [low-volatility results](docs/research/2026-12-16-low-volatility-results.md) |
 
 **Power caveat (2026-09-26):** measured after the fact, these studies had only 9–39% power
 against literature-plausible effects (IC 0.02, 1–2%/yr alpha). They are failures to reject, not proof
-of absence; only EAR's CI excludes a positive effect. See
+of absence; only EAR's CI excludes a positive effect. Study #8 (2026-12-16) had 3–10% power. See
 [harness power & positive controls](docs/research/2026-09-26-harness-power-and-positive-controls.md).
 
 **Errata caveat (2026-09-26):** studies #2, #3, and #5 depended on two SEC pipeline bugs (as-filed
@@ -144,6 +145,18 @@ uv run python tools/download_dca_spy.py   # network: SPY from 1993 + fetch time 
 uv run ./main.py dca-eval                 # the locked run; JSON to data/research/
 ```
 
+### `lowvol-eval` — low-volatility anomaly (claim #8)
+Each month, hold the 10 stocks with the lowest one-year volatility. Three gated tests: rank IC on raw
+returns, rank IC on beta-hedged returns, and the net portfolio against SPY for its risk. Locked
+settings in `src/research/lowvol_command.py` (spec:
+`docs/superpowers/specs/2026-12-16-low-volatility-claim-design.md`). It reads the price, ts and
+T-bill stores below and does not change them.
+
+```bash
+uv run ./main.py lowvol-eval --probe      # data checks and eligible counts; prints no return
+uv run ./main.py lowvol-eval              # the locked run (done once, 2026-12-16: FAIL)
+```
+
 ### `exit-eval` — exit rules after large single-stock drops
 Pre-registered test of no stop vs a -10% hard stop vs a cause rule (8-K Item 2.02 timing) after
 residual shocks, with an event study and an equal-weight portfolio comparison. All settings are
@@ -232,7 +245,7 @@ feasibility ([PIT fundamentals](docs/research/2026-06-05-pit-fundamentals-feasib
 [SEC PIT spike](docs/research/2026-06-08-sec-edgar-pit-spike.md)),
 calibration ([cost sensitivity](docs/research/2026-06-07-cost-sensitivity.md),
 [net-issuance splits](docs/research/2026-06-09-net-issuance-splits-spike.md)),
-and the seven verdicts in the table above. Diversification diagnostic (`uv run ./main.py div-eval`): NO-GO, see [diag-1 results](docs/research/2026-10-24-effective-bets-diagnostic-results.md). Design history lives in
+and the eight verdicts in the table above. Diversification diagnostic (`uv run ./main.py div-eval`): NO-GO, see [diag-1 results](docs/research/2026-10-24-effective-bets-diagnostic-results.md). Design history lives in
 [docs/superpowers/specs/](docs/superpowers/specs/) and [plans](docs/superpowers/plans/).
 Legacy feature guides ([regime/gods](docs/REGIME_AND_GODS_GUIDE.md),
 [130/30](docs/LONG_SHORT_130_30.md)) carry retraction banners and are kept as mechanism
@@ -257,7 +270,7 @@ Optional: `FRED_API_KEY` in `config/secrets.env` for live risk-free rates in the
 ## Project structure
 
 ```
-├── main.py                      # CLI: signal-eval | ts-eval | pead-eval | exit-eval | exit-eval-2b | dca-eval | optimize | backtest | verify | portfolio
+├── main.py                      # CLI: signal-eval | ts-eval | pead-eval | exit-eval | exit-eval-2b | dca-eval | lowvol-eval | optimize | backtest | verify | portfolio
 ├── src/
 │   ├── research/                # the three harnesses (panels, metrics, gates, CLIs)
 │   ├── pipeline/                # price store (identity-guarded), SEC PIT pipelines (FY + quarterly), universe
