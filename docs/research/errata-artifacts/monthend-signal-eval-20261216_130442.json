@@ -1,0 +1,139 @@
+{
+  "params": {
+    "factors": [
+      "value",
+      "quality"
+    ],
+    "frequency": "monthly",
+    "horizon_months": 1,
+    "quantiles": 10,
+    "min_names_per_bucket": 10,
+    "start": "2010-01-01",
+    "end": "2026-04-01",
+    "transaction_cost_bps": 10.0,
+    "fundamentals": "sec",
+    "t_gate": 2.0,
+    "t_gate_source": "explicit --t-gate",
+    "power_sim_n": 0,
+    "allow_legacy_cache": false
+  },
+  "caveats": [
+    "SURVIVORSHIP: universe = CURRENT index membership (price store) for all dates; delisted/removed names are absent. Results are biased upward.",
+    "SEC PIT FUNDAMENTALS: true point-in-time (filed-date) data ~2008+; the testable window is bounded by the price store start (~2015). EBIT=OperatingIncomeLoss; banks/financials excluded (no LiabilitiesCurrent/OperatingIncomeLoss). Market cap and net issuance put as-filed SEC shares on the price store's split basis via the cached split history, src/pipeline/splits.py (names without it are excluded)."
+  ],
+  "factors": [
+    {
+      "factor": "value",
+      "ic": {
+        "mean_ic": -0.016540489792832295,
+        "std_ic": 0.1769845721172229,
+        "t_stat": -1.0858750128229837,
+        "n_periods": 135
+      },
+      "decile_table": [
+        0.02628792831625142,
+        0.01804720156823559,
+        0.014838988640770228,
+        0.01649077229767829,
+        0.013396489784741849,
+        0.01271671058119685,
+        0.011843073964598824,
+        0.011664718698425067,
+        0.016286534250278463,
+        0.01695512033976874
+      ],
+      "monotonic": false,
+      "gross_spread": {
+        "ann_mean": -0.11199369571779214,
+        "ann_vol": 0.1868915008203418,
+        "sharpe": -0.5992444558805877,
+        "n_periods": 135,
+        "periods_per_year": 12.0
+      },
+      "net_spread": {
+        "ann_mean": -0.11689064765016201,
+        "ann_vol": 0.1868435834819297,
+        "sharpe": -0.6256069674528958,
+        "n_periods": 135,
+        "periods_per_year": 12.0
+      },
+      "n_obs": 20978,
+      "date_range": [
+        "2015-01-31",
+        "2026-03-31"
+      ],
+      "passed": false,
+      "power": {
+        "se": 0.015232406674347776,
+        "ci95": [
+          -0.04639600687455393,
+          0.013315027288889347
+        ],
+        "z_gate": 2.0,
+        "mde80": 0.04328473024424442,
+        "ref_effect": 0.02,
+        "power_at_ref": 0.24603826223509495
+      },
+      "verdict": "FAIL",
+      "gate_met": false,
+      "inconclusive_reason": ""
+    },
+    {
+      "factor": "quality",
+      "ic": {
+        "mean_ic": 0.0004250983842356962,
+        "std_ic": 0.12246426613247671,
+        "t_stat": 0.0403317395671206,
+        "n_periods": 135
+      },
+      "decile_table": [
+        0.02082872022876146,
+        0.01909822385985649,
+        0.012764163170853417,
+        0.012005583430207595,
+        0.016336878041068197,
+        0.0176011766009363,
+        0.01591254580375359,
+        0.013112629847947798,
+        0.018348346820715827,
+        0.012443427335834315
+      ],
+      "monotonic": false,
+      "gross_spread": {
+        "ann_mean": -0.10062351471512578,
+        "ann_vol": 0.13051342801643673,
+        "sharpe": -0.770982083946591,
+        "n_periods": 135,
+        "periods_per_year": 12.0
+      },
+      "net_spread": {
+        "ann_mean": -0.10234246071427816,
+        "ann_vol": 0.13049727519711207,
+        "sharpe": -0.7842497903476763,
+        "n_periods": 135,
+        "periods_per_year": 12.0
+      },
+      "n_obs": 20978,
+      "date_range": [
+        "2015-01-31",
+        "2026-03-31"
+      ],
+      "passed": false,
+      "power": {
+        "se": 0.010540045849702117,
+        "ci95": [
+          -0.020233391481180453,
+          0.021083588249651848
+        ],
+        "z_gate": 2.0,
+        "mde80": 0.029950818089345608,
+        "ref_effect": 0.02,
+        "power_at_ref": 0.4591898088779368
+      },
+      "verdict": "FAIL",
+      "gate_met": false,
+      "inconclusive_reason": ""
+    }
+  ],
+  "power_sim": []
+}

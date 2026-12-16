@@ -57,12 +57,17 @@ def forward_return(
 ) -> float:
     """Total return from the last close <= as_of to the last close <= as_of+horizon.
 
+    A month-end as_of ends on a month-end. DateOffset alone keeps the day number, so
+    2016-02-29 would end on 2016-03-29 and no window would contain the last days of March.
     Returns NaN if there is no genuinely future price within the horizon.
     """
     p0_s = prices[prices.index <= as_of]
     if p0_s.empty:
         return np.nan
-    end = as_of + pd.DateOffset(months=horizon_months)
+    if as_of.is_month_end:
+        end = as_of + pd.offsets.MonthEnd(horizon_months)
+    else:
+        end = as_of + pd.DateOffset(months=horizon_months)
     p1_s = prices[prices.index <= end]
     if p1_s.empty or p1_s.index[-1] <= as_of:
         return np.nan
