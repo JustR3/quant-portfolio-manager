@@ -1,0 +1,59 @@
+{
+  "params": {
+    "factors": [
+      "momentum"
+    ],
+    "frequency": "monthly",
+    "horizon_months": 1,
+    "quantiles": 10,
+    "min_names_per_bucket": 10,
+    "start": "2016-01-01",
+    "end": "2026-04-01",
+    "transaction_cost_bps": 10.0
+  },
+  "caveats": [
+    "SURVIVORSHIP: universe = CURRENT index membership (price store) for all dates; delisted/removed names are absent. Results are biased upward."
+  ],
+  "factors": [
+    {
+      "factor": "momentum",
+      "ic": {
+        "mean_ic": 0.0007330787775871599,
+        "std_ic": 0.2048932926879781,
+        "t_stat": 0.03968034696619144,
+        "n_periods": 123
+      },
+      "decile_table": [
+        0.0186248882101047,
+        0.011895104630817907,
+        0.012223207899232529,
+        0.011195492925239537,
+        0.012945986749564653,
+        0.01324212789036435,
+        0.013162139930787962,
+        0.011279165787340896,
+        0.01328811986179557,
+        0.020932600216002312
+      ],
+      "monotonic": false,
+      "gross_spread": {
+        "ann_mean": 0.027692544070771284,
+        "ann_vol": 0.21705573204903678,
+        "sharpe": 0.1275826434499092,
+        "n_periods": 123
+      },
+      "net_spread": {
+        "ann_mean": 0.014710774371758828,
+        "ann_vol": 0.21719328376300454,
+        "sharpe": 0.06773125815350178,
+        "n_periods": 123
+      },
+      "n_obs": 59142,
+      "date_range": [
+        "2016-01-31",
+        "2026-03-31"
+      ],
+      "passed": false
+    }
+  ]
+}
