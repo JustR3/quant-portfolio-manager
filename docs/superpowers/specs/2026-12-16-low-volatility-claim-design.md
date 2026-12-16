@@ -169,3 +169,27 @@ Outputs: `docs/research/2026-12-16-low-volatility-results.md` and the unchanged 
 2. Command, CLI, README section, tests, `--probe`.
 3. Independent review of the spec and the code; fixes.
 4. Locked run, results document, artifact, study tables, DECISIONS and HANDOFF.
+
+## Amendment 1 (2026-12-16, before the run; no volatility, beta or return of real data was computed)
+
+Source: an independent review that used synthetic data only. The signal, the portfolio, the window, the
+costs and the bars do not change.
+
+1. **Extra condition for X1 and X2 (stricter).** Volatile stocks have right-skewed monthly returns, so
+   their median is below their mean. A rank IC then favours the claim even when all expected returns are
+   equal. On synthetic data without an effect the mean IC was about +0.017, and X2 passed the gate in
+   2.5-10 % of the runs (nominal 0.8 %). So PASS for X1 and X2 also needs the t of the **mean** monthly
+   net long-short spread (mean / std * sqrt(n)) to be at least 2.394. The artifact keeps the verdict of
+   the unchanged `signal-eval` gate as `signal_eval_verdict`. The condition can only change PASS to FAIL.
+2. **Direction of the beta error (corrects §4).** The direction is not known. If betas are stable, the
+   0.6 shrinkage hedges low-beta stocks too much and volatile stocks too little; in a rising market that
+   is against the claim. If betas move back toward 1 quickly, an unshrunk beta favours the claim. The 0.6
+   value stays. The run also reports the alpha and t of both net spreads against SPY (Newey-West, 3
+   monthly lags), which use the realised beta. Report-only.
+3. **Power (corrects §7).** The values are upper limits. They ignore the other gate conditions, the new
+   condition and the joint study rule.
+4. **Error limits (corrects §5).** 3.3 % is the nominal limit for at least one false PASS in the three
+   tests. A study PASS also needs P, so its nominal limit is 1.67 %. Survivorship bias is outside both.
+5. **Artifact.** It also stores the dated monthly IC and spreads, a hash per input file, the git commit,
+   the package versions, the run time, and the hash of a ticker-level panel file (Parquet, kept in
+   `data/research/`, not in git). The JSON is saved before the result is printed.
