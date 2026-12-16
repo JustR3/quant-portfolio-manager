@@ -36,6 +36,7 @@ from src.research.command import run_signal_eval
 from src.research.div_command import run_div_eval, exit_code as div_exit_code
 from src.research.c1_command import run_c1_eval
 from src.research.dca_command import run_dca_eval
+from src.research.lowvol_command import run_lowvol_eval
 from src.research.pead_command import run_pead_eval
 from src.research.ts_command import run_ts_eval
 
@@ -652,6 +653,29 @@ Examples:
         "--export", type=str, metavar="DIR", help="Directory for the JSON artifact"
     )
 
+    lowv = sub.add_parser(
+        "lowvol-eval",
+        help="Pre-registered low-volatility test: 10 least volatile stocks, monthly, vs the S&P 500",
+        description="Low-volatility anomaly: raw and beta-hedged cross-sectional tests and a 10-stock "
+        "monthly portfolio against SPY; all settings locked "
+        "(spec: docs/superpowers/specs/2026-12-16-low-volatility-claim-design.md). Offline.",
+    )
+    lowv.add_argument(
+        "--base-dir",
+        dest="base_dir",
+        type=str,
+        default=None,
+        help="Historical store, read only (default: data/historical)",
+    )
+    lowv.add_argument(
+        "--probe",
+        action="store_true",
+        help="Data checks and eligible counts only; prints no return",
+    )
+    lowv.add_argument(
+        "--export", type=str, metavar="DIR", help="Directory for the JSON artifact"
+    )
+
     exitp = sub.add_parser(
         "exit-eval",
         help="Pre-registered exit-rule test: stops vs hold vs cause rule after drops",
@@ -1136,6 +1160,21 @@ def main():
             traceback.print_exc()
             sys.exit(1)
         _exit_if_inconclusive(result)
+        return
+
+    # Lowvol-eval command (claim #8, low-volatility anomaly)
+    if args.module == "lowvol-eval":
+        print_header("Low-Volatility Claim Test")
+        try:
+            result = run_lowvol_eval(args)
+        except Exception as e:
+            print_msg(f"Error: {e}", "error")
+            import traceback
+
+            traceback.print_exc()
+            sys.exit(1)
+        if not args.probe:
+            _exit_if_inconclusive(result)
         return
 
     # C1-eval command (announcement-date PEAD)

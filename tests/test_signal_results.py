@@ -304,3 +304,24 @@ def test_cli_on_empty_store_is_inconclusive_exit_3(tmp_path):
     assert res.stdout.count("INCONCLUSIVE ⚠") == 3
     assert "no edge" not in res.stdout.lower()
     assert "auto Bonferroni (k=3)" in res.stdout
+
+
+def test_evaluate_factor_accepts_an_explicit_column_and_sign():
+    """Optional `col`/`expected_sign` give the same result as a registered factor (claim #8)."""
+    rng = np.random.default_rng(0)
+    rows = [
+        {"date": d, "ticker": f"T{i}", "momentum_raw": x, "fwd_return": x / 50 + e}
+        for d in pd.date_range("2020-01-31", periods=30, freq="ME")
+        for i, (x, e) in enumerate(zip(rng.normal(size=40), rng.normal(size=40) / 20))
+    ]
+    panel = pd.DataFrame(rows)
+    kw = dict(q=10, min_names=10, frequency="monthly", horizon_months=1, cost_bps=10.0)
+    a = R.evaluate_factor(panel, "momentum", **kw)
+    b = R.evaluate_factor(
+        panel.rename(columns={"momentum_raw": "z"}),
+        "new",
+        col="z",
+        expected_sign=1,
+        **kw,
+    )
+    assert (a.ic, a.net_spread, a.verdict) == (b.ic, b.net_spread, b.verdict)
