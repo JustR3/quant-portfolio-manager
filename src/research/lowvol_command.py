@@ -9,6 +9,8 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import platform
+import subprocess
 from collections import Counter
 from dataclasses import asdict, dataclass, field
 from datetime import datetime
@@ -24,6 +26,7 @@ from src.research import results as R
 from src.research import signal_eval as se
 from src.research import ts_command as tc
 from src.research import ts_eval as te
+from src.research import verdict as V
 from src.research.exit2b_rates import daily_rf, load_tbill
 
 SPEC = "docs/superpowers/specs/2026-12-16-low-volatility-claim-design.md"
@@ -46,15 +49,18 @@ class Inputs:
     px: pd.DataFrame
     spy: pd.Series
     cash: pd.Series
-    sha256: str
+    hashes: dict[str, str]  # per input file
     ends_early: dict[str, str]
 
 
-def _check(s: pd.Series | None, name: str) -> pd.Series:
+def _load(base: Path, name: str) -> pd.Series:
+    # load_prices sorts the dates, so the order is checked on the raw index.
+    raw = pd.read_parquet(base / "prices" / f"{name}.parquet").index
+    if not (raw.is_unique and raw.is_monotonic_increasing):
+        raise ValueError(f"{name}: dates must be ascending and unique")
+    s = hstore.load_prices(name, "Adj Close", base)
     if s is None or s.empty:
         raise ValueError(f"{name}: no usable Adj Close data")
-    if not (s.index.is_unique and s.index.is_monotonic_increasing):
-        raise ValueError(f"{name}: dates must be ascending and unique")
     if not (np.isfinite(s.to_numpy(float)).all() and (s > 0).all()):
         raise ValueError(f"{name}: prices must be finite and > 0")
     return s
@@ -71,14 +77,14 @@ def load_inputs(base: Path) -> Inputs:
         if not p.exists():
             raise ValueError(f"missing {p}")
 
-    spy = _check(hstore.load_prices("SPY", "Adj Close", base / "ts"), "SPY")
+    spy = _load(base / "ts", "SPY")
     exit_day = lv.entry_days(spy.index, LAST_EXIT, LAST_EXIT)[0]
     spy = spy[(spy.index >= PRICE_START) & (spy.index <= exit_day)]
     cal = spy.index
 
     cols, ends_early = {}, {}
     for f in files:
-        s = _check(hstore.load_prices(f.stem, "Adj Close", base), f.stem)
+        s = _load(base, f.stem)
         s = s[(s.index >= cal[0]) & (s.index <= cal[-1])]
         extra = s.index.difference(cal)
         if len(extra):
@@ -88,16 +94,21 @@ def load_inputs(base: Path) -> Inputs:
         cols[f.stem] = s
     px = pd.DataFrame(cols).reindex(cal)
 
-    h = hashlib.sha256()
-    for f in [*files, spy_path, bill_path]:
-        h.update(f.name.encode())
-        h.update(f.read_bytes())
+    hashes = {
+        str(f.relative_to(base)): hashlib.sha256(f.read_bytes()).hexdigest()
+        for f in [*files, spy_path, bill_path]
+    }
     cash = daily_rf(load_tbill(bill_path, str(cal[-1].date())), cal)
-    return Inputs(px, spy, cash, h.hexdigest(), ends_early)
+    return Inputs(px, spy, cash, hashes, ends_early)
 
 
 def _ols_beta(y: pd.Series, x: pd.Series) -> float:
     return float(np.cov(y, x, ddof=1)[0, 1] / np.var(x, ddof=1))
+
+
+def cross_section_verdict(gate: str, spread_t: float) -> str:
+    """Spec Amendment 1: a signal-eval PASS also needs the t of the mean net spread >= T_GATE."""
+    return V.FAIL if gate == V.PASS and not (spread_t >= T_GATE) else gate
 
 
 def _cross_section(panel: pd.DataFrame, name: str, ret_col: str) -> dict:
@@ -121,7 +132,23 @@ def _cross_section(panel: pd.DataFrame, name: str, ret_col: str) -> dict:
     spread = se.long_short_gross(p, col, QUANTILES, MIN_NAMES)
     mkt = panel.groupby("date")["spy_excess"].first().reindex(spread.index)
     out["spread_spy_beta"] = _ols_beta(spread, mkt)
-    out["monthly_ic"] = se.rank_ic(p, col).tolist()
+    net = se.long_short_net(p, col, QUANTILES, MIN_NAMES, COST_BPS)
+    a, s = te.newey_west_alpha_se(net, mkt, lags=3)
+    out["spread_alpha_vs_spy"] = {
+        "alpha_ann": a * 12,
+        "nw_t": a / s if s > 0 else float("nan"),
+    }
+    out["spread_t"] = float(net.mean() / net.std(ddof=1) * np.sqrt(len(net)))
+    out["signal_eval_verdict"] = out["verdict"]
+    out["verdict"] = cross_section_verdict(out["verdict"], out["spread_t"])
+    out["passed"] = out["verdict"] == V.PASS
+    out["monthly"] = {
+        "date": [str(d.date()) for d in spread.index],
+        "ic": se.rank_ic(p, col).reindex(spread.index).tolist(),
+        "gross_spread": spread.tolist(),
+        "net_spread": net.tolist(),
+        "spy_excess": mkt.tolist(),
+    }
     return out
 
 
@@ -158,12 +185,13 @@ def _clean(x):
 class LowVolResult:
     data: dict
     rules: list = field(default_factory=list)  # read by main._exit_if_inconclusive
+    panel: pd.DataFrame | None = None
 
     def render(self) -> str:
         d = self.data
         L = [
-            f"LOW-VOLATILITY CLAIM TEST — {d['n_periods']} months, entries {d['first_entry']}"
-            f"..{d['last_entry']}, eligible names {d['eligible'][0]}..{d['eligible'][1]}",
+            f"LOW-VOLATILITY CLAIM TEST — {d['n_periods']} months, entries {d['first_entry'].date()}"
+            f"..{d['last_entry'].date()}, eligible names {d['eligible'][0]}..{d['eligible'][1]}",
             f"bars: X1/X2 |t| >= {T_GATE:.3f}; P p < {P_GATE:.4f} (k={K_TESTS})",
             "",
         ]
@@ -175,6 +203,10 @@ class LowVolResult:
                 f"monotone {x['monotonic']}  net L-S {x['net_spread']['ann_mean']:+.2%}/yr "
                 f"(Sharpe {x['net_spread']['sharpe']:+.2f}, gross "
                 f"{x['gross_spread']['ann_mean']:+.2%}/yr)  SPY beta {x['spread_spy_beta']:+.2f}",
+                f"  t of the mean net spread {x['spread_t']:+.2f}; spread alpha vs SPY "
+                f"{x['spread_alpha_vs_spy']['alpha_ann']:+.2%}/yr "
+                f"(NW-t {x['spread_alpha_vs_spy']['nw_t']:+.2f}); "
+                f"signal-eval gate alone: {x['signal_eval_verdict']}",
                 f"  {pw.render_power(x['power'])}",
             ]
         p = d["P"]
@@ -195,6 +227,7 @@ class LowVolResult:
                 f"{s['max_drawdown']:>9.2%}"
             )
         L += [
+            f"raw return, portfolio minus SPY: {d['raw_return_diff_vs_spy']:+.2%}/yr",
             f"turnover {d['turnover_per_year']:.2f}x/yr (two-sided), cost "
             f"{d['cost_per_year']:.2%}/yr",
             f"held most often: {d['most_held']}",
@@ -236,6 +269,13 @@ def evaluate(inp: Inputs) -> LowVolResult:
     z_p = pw.z_for_one_sided_p(P_GATE)
     counts = panel.groupby("date").size()
     vol = panel.set_index(["date", "ticker"])["low_volatility_raw"]
+    books = {
+        "low-vol 10, net": lv.return_stats(net, cash),
+        "low-vol 10, gross": lv.return_stats(sim.daily["gross"], cash),
+        "SPY": lv.return_stats(bench, cash),
+        "equal weight, net": lv.return_stats(ew.daily["net"], cash),
+        "equal weight, gross": lv.return_stats(ew.daily["gross"], cash),
+    }
     data = {
         "spec": SPEC,
         "verdict": lv.study_verdict(p["verdict"], x1["verdict"], x2["verdict"]),
@@ -259,8 +299,8 @@ def evaluate(inp: Inputs) -> LowVolResult:
             "seed": SEED,
         },
         "data": {
-            "sha256": inp.sha256,
-            "n_files": inp.px.shape[1],
+            "files": inp.hashes,
+            "n_stocks": inp.px.shape[1],
             "ends_early": inp.ends_early,
         },
         "X1": x1,
@@ -269,15 +309,13 @@ def evaluate(inp: Inputs) -> LowVolResult:
         "alpha_vs_spy": _alpha(net, bench, cash, z_p),
         "alpha_vs_ew": _alpha(net, ew.daily["net"], cash, z_p),
         "ew_alpha_vs_spy": _alpha(ew.daily["net"], bench, cash, z_p),
-        "books": {
-            "low-vol 10, net": lv.return_stats(net, cash),
-            "low-vol 10, gross": lv.return_stats(sim.daily["gross"], cash),
-            "SPY": lv.return_stats(bench, cash),
-            "equal weight, net": lv.return_stats(ew.daily["net"], cash),
-            "equal weight, gross": lv.return_stats(ew.daily["gross"], cash),
-        },
+        "books": books,
+        "raw_return_diff_vs_spy": books["low-vol 10, net"]["cagr"]
+        - books["SPY"]["cagr"],
         "turnover_per_year": sim.turnover.sum() / years,
         "cost_per_year": sim.daily["cost"].sum() / years,
+        "ew_turnover_per_year": ew.turnover.sum() / years,
+        "ew_cost_per_year": ew.daily["cost"].sum() / years,
         "most_held": Counter(t for v in low.values() for t in v).most_common(15),
         "periods": [
             {
@@ -294,13 +332,34 @@ def evaluate(inp: Inputs) -> LowVolResult:
             "net": net.tolist(),
             "gross": sim.daily["gross"].tolist(),
             "spy": bench.tolist(),
+            "equal_weight_gross": ew.daily["gross"].tolist(),
             "equal_weight_net": ew.daily["net"].tolist(),
             "cash": cash.tolist(),
         },
     }
     rules = [{"rule": k, "verdict": data[k]["verdict"]} for k in TESTS]
     rules.append({"rule": "study", "verdict": data["verdict"]})
-    return LowVolResult(data, rules)
+    return LowVolResult(data, rules, panel)
+
+
+def _run_record() -> dict:
+    """Commit, uncommitted tracked changes and versions, so the run can be repeated."""
+    root = Path(__file__).resolve().parents[2]
+
+    def git(*a) -> str:
+        r = subprocess.run(["git", *a], cwd=root, capture_output=True, text=True)
+        return r.stdout.strip() if r.returncode == 0 else "unknown"
+
+    return {
+        "time": datetime.now().astimezone().isoformat(timespec="seconds"),
+        "git_commit": git("rev-parse", "HEAD"),
+        "git_changes": git("status", "--porcelain", "--untracked-files=no"),
+        "versions": {
+            "python": platform.python_version(),
+            "numpy": np.__version__,
+            "pandas": pd.__version__,
+        },
+    }
 
 
 def eligible_counts(inp: Inputs) -> pd.Series:
@@ -326,11 +385,19 @@ def run_lowvol_eval(args) -> LowVolResult | None:
             f"max {n.max()}. Data that ends early: {inp.ends_early or 'none'}."
         )
         return None
-    result = evaluate(inp)
-    print(result.render())
     export = Path(getattr(args, "export", None) or "data/research")
     export.mkdir(parents=True, exist_ok=True)
-    out = export / f"lowvol-eval-{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
+    stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    result = evaluate(inp)
+    panel_path = export / f"lowvol-panel-{stamp}.parquet"
+    result.panel.to_parquet(panel_path, index=False)
+    result.data["run"] = _run_record()
+    result.data["panel"] = {
+        "file": panel_path.name,
+        "sha256": hashlib.sha256(panel_path.read_bytes()).hexdigest(),
+    }
+    out = export / f"lowvol-eval-{stamp}.json"
     out.write_text(json.dumps(_clean(result.data), allow_nan=False, indent=1) + "\n")
+    print(result.render())
     print(f"\nSaved JSON artifact to {out}")
     return result

@@ -65,3 +65,9 @@ Mid-run choices, one line each, with the reason.
 - Scope note: the 2 asserts in `tools/download_div_universe.py:64` and
   `tools/download_ts_universe.py:30` stay. They are one-off download scripts, not production code,
   and the global rule allows `assert` in development scripts.
+
+## 2026-12-16 low-volatility claim #8 (spec 2026-12-16-low-volatility-claim-design.md)
+- Three gated tests (raw rank IC, beta-hedged rank IC, 10-stock portfolio), k = 3. Reason: raw return alone is not fair to low-beta stocks, and the portfolio alone gains from survivorship.
+- Own panel builder in `lowvol_eval.py`, not `signal_panel.build_panel`. Reason: `forward_return` uses `DateOffset(months=1)`, so a window that starts on a short month-end stops early (2016-02-29 -> 2016-03-29). Studies 1-3 are not changed here.
+- `results.evaluate_factor` gets optional `col` and `expected_sign`. The factor is not added to the `signal-eval` list, because that panel has no such column.
+- Review before the run (11 findings). Auto-fix: stricter mean-spread condition for X1/X2 (1), beta-error text and spread alpha (2), runner wiring tests (3), artifact content (4), save before print (5), power and error-limit text (6, 7), extra fields (8), raw date check (9), P verdict in the no-effect test (10), locked-artifacts folder (11). Spec changes are in Amendment 1, committed before the run. The reviewer's four code mutations now fail the tests.
