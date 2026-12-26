@@ -27,10 +27,12 @@ BLOB = "https://github.com/JustR3/quant-portfolio-manager/blob/main/"
 TRADING_DAYS = 252
 MINUS = "−"
 
+MONTH_END = "docs/research/2026-12-16-forward-return-month-end-errata.md"
+
 STUDIES = {
-    1: ("Momentum", "docs/research/2026-06-07-signal-isolation-results.md"),
-    2: ("Value and quality", "docs/research/2026-09-26-split-basis-errata.md"),
-    3: ("New accounting factors", "docs/research/2026-09-26-split-basis-errata.md"),
+    1: ("Momentum", MONTH_END),
+    2: ("Value and quality", MONTH_END),
+    3: ("New accounting factors", MONTH_END),
     4: ("Market timing", "docs/research/2026-06-10-ts-timing-study-results.md"),
     5: (
         "Drift after SEC filings",
@@ -72,7 +74,6 @@ NAMES = {
 # docs/research/2026-09-26-harness-power-and-positive-controls.md. These artifacts are
 # older than the power block. The document gives no power for a2_combined and a3_vix.
 PUBLISHED_POWER = {
-    "momentum": 0.20,
     "a1_sma": 0.15,
     "b1_voltarget": 0.11,
     "b2_volfilter": 0.16,
@@ -125,8 +126,8 @@ def _interval(estimate: float, t_stat: float) -> tuple[float, float]:
 def _factor_rows(study: int, path: str, gate: str) -> list[dict]:
     rows = []
     for f in _read(path, "factors"):
-        ic, power = f["ic"], f.get("power")
-        lo, hi = power["ci95"] if power else _interval(ic["mean_ic"], ic["t_stat"])
+        ic, power = f["ic"], f["power"]
+        lo, hi = power["ci95"]
         rows.append(
             _row(
                 study,
@@ -140,9 +141,7 @@ def _factor_rows(study: int, path: str, gate: str) -> list[dict]:
                 gate=gate,
                 gross=f["gross_spread"]["ann_mean"],
                 net=f["net_spread"]["ann_mean"],
-                power=(
-                    power["power_at_ref"] if power else PUBLISHED_POWER[f["factor"]]
-                ),
+                power=power["power_at_ref"],
                 window=f"{f['date_range'][0][:4]}–{f['date_range'][1][:4]}",
                 sample=f"{ic['n_periods']} months",
             )
@@ -287,9 +286,15 @@ def _lowvol_rows() -> list[dict]:
 
 def load_rows() -> list[dict]:
     return [
-        *_factor_rows(1, LOCKED + "signal-eval-20260607_221448.json", "t ≥ 2.0"),
-        *_factor_rows(2, ERRATA + "post-signal-eval-20260926_131831.json", "t ≥ 2.0"),
-        *_factor_rows(3, ERRATA + "post-signal-eval-20260926_131946.json", "t ≥ 2.4"),
+        *_factor_rows(
+            1, ERRATA + "monthend-signal-eval-20261216_130424.json", "t ≥ 2.0"
+        ),
+        *_factor_rows(
+            2, ERRATA + "monthend-signal-eval-20261216_130442.json", "t ≥ 2.0"
+        ),
+        *_factor_rows(
+            3, ERRATA + "monthend-signal-eval-20261216_130426.json", "t ≥ 2.4"
+        ),
         *_timing_rows(),
         *_event_rows(5, ERRATA + "pead-eval-20260927_012711-q4neg.json"),
         *_event_rows(6, LOCKED + "c1-eval-20261108_123431.json"),

@@ -106,3 +106,12 @@ Mid-run choices, one line each, with the reason.
   naive dates raises, as before.
 - Ask-user: the prompt in `.github/workflows/self-harden.yml` still calls a filing before its
   `period_end` impossible, so the weekly job can propose the strict rule again.
+
+## 2026-12-16 forward-return-month-end (spec 2026-12-16-forward-return-month-end-design.md)
+- Fix: a holding window that starts on a calendar month-end ends with `MonthEnd(n)`; other dates keep `DateOffset`. Main alternative: pass the next observation date as the end. Not chosen: it needs a new parameter and is wrong when the horizon is not the spacing.
+- Study #1 was run with `--t-gate 2.0`. Reason: the gate was fixed at 2.0 in June, and the default is now 1.96 for one factor.
+- "Before" is the canonical number until today (2026-09-26 errata for #2 and #3). The old code gave the published numbers again with no difference, so the baseline files are not committed.
+- Not run again: the thin yfinance rows of study #1, and the isolation and power-simulation tables of the split-basis errata. They are not verdicts.
+- Results page: studies 1 to 3 read the new JSON files and link to the new errata document. Momentum now has a power block (18%), so the published 20% is removed from `PUBLISHED_POWER`. Two page counts changed (7 of 14 spreads are above zero before costs, 3 after), because asset growth moved from just below zero to just above zero. The file of study 1 in `locked-artifacts/` stays as the original record.
+- Test edits in `tests/test_results_page.py`: expected values of studies 1 to 3, the two counts, the 46% power limit, and the momentum power label. The task asked for this update.
+- Review (independent, 10 findings, no verdict change; the reviewer repeated all six runs with no difference). Auto-fix: pass rule and links in the errata document (1), study #2 values in the study #1 note (2), HOLX and CTRA end dates (3), calendar month-end in the docstring (5), `pd.Timestamp(as_of)` and a test (6), note in the power document (7), store requirement (8), two-day windows (9), baseline commit (10). No-op: prices that stop inside a window give a shorter return with no warning (3, 4); this is old behavior and the same in the original runs.

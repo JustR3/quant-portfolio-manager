@@ -44,10 +44,12 @@ def test_every_study_is_present(rows):
 @pytest.mark.parametrize(
     ("row_id", "estimate", "low", "high", "digits"),
     [
-        # Standard error = 0.2049 / sqrt(123). The power document used the rounded t.
-        ("momentum", 0.0007, -0.0355, 0.0369, 4),
-        ("value", -0.0134, -0.043, 0.016, 3),
-        ("quality", 0.0002, -0.021, 0.021, 3),
+        ("momentum", 0.0010, -0.035, 0.037, 3),
+        ("value", -0.0165, -0.046, 0.013, 3),
+        ("quality", 0.0004, -0.020, 0.021, 3),
+        ("gross_profitability", 0.0029, -0.017, 0.022, 3),
+        ("net_issuance", -0.0050, -0.026, 0.016, 3),
+        ("asset_growth", -0.0017, -0.025, 0.022, 3),
         ("a1_sma", 0.0121, -0.0032, 0.0274, 3),
         ("b2_volfilter", 0.0113, -0.0033, 0.0260, 3),
         ("sue_e_a", 0.0090, -0.0366, 0.0546, 4),
@@ -70,6 +72,12 @@ def test_estimates_match_the_published_tables(
 @pytest.mark.parametrize(
     ("row_id", "net"),
     [
+        ("momentum", 0.0164),
+        ("value", -0.1169),
+        ("quality", -0.1023),
+        ("gross_profitability", -0.0178),
+        ("net_issuance", -0.0869),
+        ("asset_growth", 0.00004),
         ("sue_e", -0.0116),
         ("sue_r", -0.0236),
         ("ear", -0.0433),
@@ -112,7 +120,6 @@ def test_published_power_matches_the_power_document():
         ROOT / "docs/research/2026-09-26-harness-power-and-positive-controls.md"
     ).read_text()
     labels = {
-        "momentum": "#1 Momentum IC",
         "a1_sma": "#4 A1 SMA",
         "b1_voltarget": "#4 B1 vol-target",
         "b2_volfilter": "#4 B2 vol-filter",
@@ -126,10 +133,10 @@ def test_published_power_matches_the_power_document():
 def test_page_text_about_costs_power_and_zero_is_true(rows):
     spreads = [r for r in rows.values() if r["gross"] is not None]
     assert len(spreads) == 14
-    assert sum(r["gross"] > 0 for r in spreads) == 6
-    assert sum(r["net"] > 0 for r in spreads) == 2
+    assert sum(r["gross"] > 0 for r in spreads) == 7
+    assert sum(r["net"] > 0 for r in spreads) == 3
     powers = [r["power"] for r in rows.values() if r["power"] is not None]
-    assert (f"{min(powers):.0%}", f"{max(powers):.0%}") == ("3%", "45%")
+    assert (f"{min(powers):.0%}", f"{max(powers):.0%}") == ("3%", "46%")
     excludes_zero = {r["id"] for r in rows.values() if r["lo"] > 0 or r["hi"] < 0}
     assert excludes_zero == {"ear", "dca_last", "lowvol_x1"}
     assert page._pct(rows["ear"]["hi"]) == "−0.003%"

@@ -1,0 +1,81 @@
+{
+  "params": {
+    "factors": [
+      "momentum"
+    ],
+    "frequency": "monthly",
+    "horizon_months": 1,
+    "quantiles": 10,
+    "min_names_per_bucket": 10,
+    "start": "2016-01-01",
+    "end": "2026-04-01",
+    "transaction_cost_bps": 10.0,
+    "fundamentals": "sec",
+    "t_gate": 2.0,
+    "t_gate_source": "explicit --t-gate",
+    "power_sim_n": 0,
+    "allow_legacy_cache": false
+  },
+  "caveats": [
+    "SURVIVORSHIP: universe = CURRENT index membership (price store) for all dates; delisted/removed names are absent. Results are biased upward."
+  ],
+  "factors": [
+    {
+      "factor": "momentum",
+      "ic": {
+        "mean_ic": 0.0010469271681172742,
+        "std_ic": 0.20215636040431348,
+        "t_stat": 0.05743565997297561,
+        "n_periods": 123
+      },
+      "decile_table": [
+        0.019239667274135744,
+        0.012042654705905919,
+        0.012886462088263974,
+        0.011774928188365655,
+        0.013378825713881912,
+        0.014100163251830278,
+        0.013729845036575797,
+        0.012051233641778757,
+        0.013952850295908967,
+        0.02169070543930483
+      ],
+      "monotonic": false,
+      "gross_spread": {
+        "ann_mean": 0.029412457982029044,
+        "ann_vol": 0.2151977838317426,
+        "sharpe": 0.13667639814091143,
+        "n_periods": 123,
+        "periods_per_year": 12.0
+      },
+      "net_spread": {
+        "ann_mean": 0.01643068828301655,
+        "ann_vol": 0.21533528397155766,
+        "sharpe": 0.07630281475462601,
+        "n_periods": 123,
+        "periods_per_year": 12.0
+      },
+      "n_obs": 59142,
+      "date_range": [
+        "2016-01-31",
+        "2026-03-31"
+      ],
+      "passed": false,
+      "power": {
+        "se": 0.01822782516314551,
+        "ci95": [
+          -0.03467961015164793,
+          0.036773464487882476
+        ],
+        "z_gate": 2.0,
+        "mde80": 0.05179657502544895,
+        "ref_effect": 0.02,
+        "power_at_ref": 0.1833222902198124
+      },
+      "verdict": "FAIL",
+      "gate_met": false,
+      "inconclusive_reason": ""
+    }
+  ],
+  "power_sim": []
+}

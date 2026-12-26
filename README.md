@@ -33,9 +33,9 @@ uv run python tools/build_results_page.py
 
 | # | Study | Signal class | Verdict | Write-up |
 |---|-------|--------------|---------|----------|
-| 1 | Momentum (12-0 reproducible via `signal-eval`; 12-1, 6-1 and sector-neutral were reported from a since-deleted branch and are not reproducible from `main`) | Cross-sectional | ~0 IC over ~11yr; reported to fail in every variant | [signal-isolation results](docs/research/2026-06-07-signal-isolation-results.md) |
-| 2 | Value / Quality on deep SEC PIT data | Cross-sectional | Value's thin lead was a small-sample mirage (t 1.58 → 1.11 with *better* data); Quality flat. **Corrected under errata: t 1.11 → −0.88 (sign flip — confirmed split-basis look-ahead via a window-matched isolation); still FAIL** | [deep-fundamentals results](docs/research/2026-06-08-deep-fundamentals-results.md), [errata](docs/research/2026-09-26-split-basis-errata.md) |
-| 3 | Gross profitability, net issuance, asset growth | Cross-sectional | All flat; best t = 0.73 vs a Bonferroni 2.4 bar. **Corrected under errata: best t = 0.73 → 0.44; still all FAIL** | [new-factor-inputs results](docs/research/2026-06-09-new-factor-inputs-results.md), [errata](docs/research/2026-09-26-split-basis-errata.md) |
+| 1 | Momentum (12-0 reproducible via `signal-eval`; 12-1, 6-1 and sector-neutral were reported from a since-deleted branch and are not reproducible from `main`) | Cross-sectional | ~0 IC over ~11yr; reported to fail in every variant. **Corrected under errata: t 0.04 → 0.06; still FAIL** | [signal-isolation results](docs/research/2026-06-07-signal-isolation-results.md), [month-end errata](docs/research/2026-12-16-forward-return-month-end-errata.md) |
+| 2 | Value / Quality on deep SEC PIT data | Cross-sectional | Value's thin lead was a small-sample mirage (t 1.58 → 1.11 with *better* data); Quality flat. **Corrected under errata: t 1.11 → −0.88 (sign flip — confirmed split-basis look-ahead via a window-matched isolation), then −1.09 (month-end windows); still FAIL** | [deep-fundamentals results](docs/research/2026-06-08-deep-fundamentals-results.md), [errata](docs/research/2026-09-26-split-basis-errata.md), [month-end errata](docs/research/2026-12-16-forward-return-month-end-errata.md) |
+| 3 | Gross profitability, net issuance, asset growth | Cross-sectional | All flat; best t = 0.73 vs a Bonferroni 2.4 bar. **Corrected under errata: best t = 0.73 → 0.44, then 0.29 (month-end windows); still all FAIL** | [new-factor-inputs results](docs/research/2026-06-09-new-factor-inputs-results.md), [errata](docs/research/2026-09-26-split-basis-errata.md), [month-end errata](docs/research/2026-12-16-forward-return-month-end-errata.md) |
 | 4 | Regime overlay + vol-conditioning timing rules | Time-series | All five rules fail (best p = 0.070 vs 0.010); the legacy "validated 25-yr regime" claim killed with data | [TS timing results](docs/research/2026-06-10-ts-timing-study-results.md) |
 | 5 | PEAD / post-SEC-filing drift (SUE-E, SUE-R, EAR) | Event-time | All spreads *negative* net of costs; filing-reaction measure shows **reversal** (NW-t −2.04). **Corrected under errata: NW-t −2.04 → −1.96, still reversal; still FAIL. Addendum (2026-09-27, impossible imputed Q4 revenue): SUE-R −2.49% → −2.36%/yr, SUE-E and EAR unchanged; still FAIL** | [PEAD results](docs/research/2026-06-10-pead-event-drift-results.md), [errata](docs/research/2026-09-25-sec-duration-contamination-check.md) |
 | 6 | C1: announcement-date PEAD on the 8-K Item 2.02 clock (SUE-E-a, SUE-R-a, EAR-a) | Event-time | All FAIL (best p = 0.34 vs 0.0167). SUE-E-a net +0.47%/yr; the 8-K clock is a median 1 day earlier than the filing clock, so it adds little | [C1 results](docs/research/2026-11-08-c1-announcement-pead-results.md) |
@@ -51,6 +51,11 @@ of absence; only EAR's CI excludes a positive effect. Study #8 (2026-12-16) had 
 share counts on the wrong split basis; 3-month vs year-to-date facts colliding under one cache key).
 Both are fixed; studies were re-run with their original locked parameters. **No verdict flipped —
 the corrected numbers above are now canonical.** See the errata docs linked in the table.
+
+**Errata caveat (2026-12-16):** in studies #1, #2 and #3, a holding window that started on a short
+month-end stopped 1 to 3 days early (2016-02-29 to 2016-03-29), which lost 1.9% of the trading days.
+This is fixed, and the three studies were run again with their original locked parameters. **No verdict
+changed.** See the [month-end errata](docs/research/2026-12-16-forward-return-month-end-errata.md).
 
 Plus a data-feasibility verdict: the **survivorship-free S&P 500 spike**
 ([write-up](docs/research/2026-06-09-survivorship-free-sp500-spike.md)) — membership

@@ -6,6 +6,11 @@
 - **Affects:** study #2 (Value; Quality is price-free and unaffected), study #3 (net issuance).
 - **Protocol:** errata (CLAUDE.md, "Errata protocol"). Same locked parameters; the corrected run supersedes.
 
+> **Errata note (2026-12-16).** Holding windows that started on a short month-end stopped 1 to 3 days
+> early. After the fix, the study #2 and #3 numbers below changed again: value t −1.09, quality t +0.04,
+> gross profitability t +0.29, net issuance t −0.46, asset growth t −0.15.
+> Still FAIL. These values are canonical: `2026-12-16-forward-return-month-end-errata.md`.
+
 ## Defect 1: Value market cap mixed two split bases (look-ahead)
 
 `market_cap = shares × price` combined:

@@ -1,0 +1,197 @@
+{
+  "params": {
+    "factors": [
+      "gross_profitability",
+      "net_issuance",
+      "asset_growth"
+    ],
+    "frequency": "monthly",
+    "horizon_months": 1,
+    "quantiles": 10,
+    "min_names_per_bucket": 10,
+    "start": "2016-01-01",
+    "end": "2026-06-01",
+    "transaction_cost_bps": 10.0,
+    "fundamentals": "sec",
+    "t_gate": 2.4,
+    "t_gate_source": "explicit --t-gate",
+    "power_sim_n": 0,
+    "allow_legacy_cache": false
+  },
+  "caveats": [
+    "SURVIVORSHIP: universe = CURRENT index membership (price store) for all dates; delisted/removed names are absent. Results are biased upward.",
+    "PRE-REGISTERED q-LEGS: gross-profitability/asset-growth are FF5/q legs (RMW/CMA) with weak realized large-cap premia 2016-2026; judged at a Bonferroni-raised |t| bar (pass --t-gate). Universe held constant (same exclusion as Value/Quality).",
+    "NET ISSUANCE: shares = SEC cover-page count; stock splits removed via a simple-multiple ratio heuristic (see docs/research/2026-06-09-net-issuance-splits-spike.md)."
+  ],
+  "factors": [
+    {
+      "factor": "gross_profitability",
+      "ic": {
+        "mean_ic": 0.00291455041425111,
+        "std_ic": 0.11153393958095978,
+        "t_stat": 0.2921591792866343,
+        "n_periods": 125
+      },
+      "decile_table": [
+        0.017077837991544442,
+        0.015414894179446399,
+        0.01788877039709486,
+        0.017566622367943856,
+        0.01589684991045343,
+        0.015144054752883596,
+        0.022361679241659133,
+        0.017700218188663307,
+        0.017240168722370146,
+        0.015714211458491608
+      ],
+      "monotonic": false,
+      "gross_spread": {
+        "ann_mean": -0.016363518396633955,
+        "ann_vol": 0.11871004128836732,
+        "sharpe": -0.13784443353771672,
+        "n_periods": 125,
+        "periods_per_year": 12.0
+      },
+      "net_spread": {
+        "ann_mean": -0.017808646855790894,
+        "ann_vol": 0.11870167030689818,
+        "sharpe": -0.1500286121479789,
+        "n_periods": 125,
+        "periods_per_year": 12.0
+      },
+      "n_obs": 19833,
+      "date_range": [
+        "2016-01-31",
+        "2026-05-31"
+      ],
+      "passed": false,
+      "power": {
+        "se": 0.009975898828055219,
+        "ci95": [
+          -0.016638211288737118,
+          0.02246731211723934
+        ],
+        "z_gate": 2.4,
+        "mde80": 0.032338085464998945,
+        "ref_effect": 0.02,
+        "power_at_ref": 0.34635940921566033
+      },
+      "verdict": "FAIL",
+      "gate_met": false,
+      "inconclusive_reason": ""
+    },
+    {
+      "factor": "net_issuance",
+      "ic": {
+        "mean_ic": -0.005015254609240048,
+        "std_ic": 0.1213936759762693,
+        "t_stat": -0.46190421949666294,
+        "n_periods": 125
+      },
+      "decile_table": [
+        0.025326874547423994,
+        0.020429642469996127,
+        0.017166997245203604,
+        0.014316511595332844,
+        0.011640095660665763,
+        0.015461920531252067,
+        0.012369403707101805,
+        0.016358053764270717,
+        0.018605197383169098,
+        0.018534403260942234
+      ],
+      "monotonic": false,
+      "gross_spread": {
+        "ann_mean": -0.08150965543778113,
+        "ann_vol": 0.14764806756303953,
+        "sharpe": -0.5520536555819122,
+        "n_periods": 125,
+        "periods_per_year": 12.0
+      },
+      "net_spread": {
+        "ann_mean": -0.08688316145622085,
+        "ann_vol": 0.14756064744747477,
+        "sharpe": -0.5887962878934068,
+        "n_periods": 125,
+        "periods_per_year": 12.0
+      },
+      "n_obs": 19731,
+      "date_range": [
+        "2016-01-31",
+        "2026-05-31"
+      ],
+      "passed": false,
+      "power": {
+        "se": 0.01085778046086085,
+        "ci95": [
+          -0.026296504312527315,
+          0.01626599509404722
+        ],
+        "z_gate": 2.4,
+        "mde80": 0.03519681169139963,
+        "ref_effect": 0.02,
+        "power_at_ref": 0.2884211981311081
+      },
+      "verdict": "FAIL",
+      "gate_met": false,
+      "inconclusive_reason": ""
+    },
+    {
+      "factor": "asset_growth",
+      "ic": {
+        "mean_ic": -0.0017493157181863012,
+        "std_ic": 0.1343824586722164,
+        "t_stat": -0.14553941409550042,
+        "n_periods": 125
+      },
+      "decile_table": [
+        0.01994246714325918,
+        0.02052805848330473,
+        0.01592652588482058,
+        0.01606085687655645,
+        0.015473624196861355,
+        0.016531716569823114,
+        0.016754451266864295,
+        0.014329891716328185,
+        0.01586649078684278,
+        0.020323973201041432
+      ],
+      "monotonic": false,
+      "gross_spread": {
+        "ann_mean": 0.004578072693387,
+        "ann_vol": 0.15761343080267268,
+        "sharpe": 0.029046209260672782,
+        "n_periods": 125,
+        "periods_per_year": 12.0
+      },
+      "net_spread": {
+        "ann_mean": 4.329011703661223e-05,
+        "ann_vol": 0.15748591574409126,
+        "sharpe": 0.0002748824669944267,
+        "n_periods": 125,
+        "periods_per_year": 12.0
+      },
+      "n_obs": 19833,
+      "date_range": [
+        "2016-01-31",
+        "2026-05-31"
+      ],
+      "passed": false,
+      "power": {
+        "se": 0.01201953250298528,
+        "ci95": [
+          -0.025307599424037448,
+          0.021808967987664848
+        ],
+        "z_gate": 2.4,
+        "mde80": 0.03896277177929688,
+        "ref_effect": 0.02,
+        "power_at_ref": 0.23085263831821667
+      },
+      "verdict": "FAIL",
+      "gate_met": false,
+      "inconclusive_reason": ""
+    }
+  ],
+  "power_sim": []
+}

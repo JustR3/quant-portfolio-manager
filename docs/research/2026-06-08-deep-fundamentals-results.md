@@ -25,6 +25,10 @@ upgrade.**
 > large effects. The "strong negative" wording below overstates the evidence. Side-by-side
 > table: `2026-09-26-split-basis-errata.md`.
 
+> **Errata note (2026-12-16).** Holding windows that started on a short month-end stopped 1 to 3 days
+> early. After the fix, value IC is **−0.0165 (t −1.09)** and quality IC is **+0.0004 (t +0.04)**.
+> Still FAIL. These values are canonical: `2026-12-16-forward-return-month-end-errata.md`.
+
 ## Deep (SEC) vs Thin (yfinance)
 
 Standard quant bar (PASS iff +sign, |t|≥2, broadly monotone, net L-S Sharpe > 0), monthly, 1m horizon, deciles, 10 bps/side.
