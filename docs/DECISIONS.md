@@ -92,6 +92,21 @@ Mid-run choices, one line each, with the reason.
 - Locked run: FAIL on X1, X2 and P (lowvol-eval-20261216_120249.json, committed). The JSON and the panel file are also in `data/research/` of the main checkout, so the worktree can be removed.
 - Results page: study 8 added (3 rows) after PR 46 merged. The counts, axis limits and text checks in `tests/test_results_page.py` changed for the new rows; the expected values of studies 1-7 did not change.
 
+## 2026-12-16 share-date-tolerance
+- Choice: `valid_dates_mask` keeps a SEC share count if its filing is at most 31 days before its
+  `period_end`. All other facts keep the rule of PR 43: no filing before `period_end`.
+- Reason: in the FY cache 24 share counts match the PR 43 rule. 22 have a gap of 1 to 19 days, mostly
+  a cover-page date rounded to the month end. The other two (ADBE 144 days, CL 309 days) are date
+  errors. The quarterly cache has no such rows.
+- It adds no look-ahead: a value is visible from its filing date, not from its `period_end`.
+- Effect: none on the stored caches or the published results. It applies at the next cache build.
+- Review triage (independent reviewer, 6 findings). Auto-fix: the tolerance is for `shares` only, the
+  cache date in a comment, tests for both fetch paths and the prepared path. No-op: a split between
+  the filing and the rounded date would be missed (no case in the cache); a mix of timezone-aware and
+  naive dates raises, as before.
+- Ask-user: the prompt in `.github/workflows/self-harden.yml` still calls a filing before its
+  `period_end` impossible, so the weekly job can propose the strict rule again.
+
 ## 2026-12-16 forward-return-month-end (spec 2026-12-16-forward-return-month-end-design.md)
 - Fix: a holding window that starts on a calendar month-end ends with `MonthEnd(n)`; other dates keep `DateOffset`. Main alternative: pass the next observation date as the end. Not chosen: it needs a new parameter and is wrong when the horizon is not the spacing.
 - Study #1 was run with `--t-gate 2.0`. Reason: the gate was fixed at 2.0 in June, and the default is now 1.96 for one factor.

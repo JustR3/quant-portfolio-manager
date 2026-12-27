@@ -98,14 +98,23 @@ def duration_mask(df: pd.DataFrame, field: str) -> pd.Series:
     return (quarter | annual).fillna(False).astype(bool)
 
 
-def valid_dates_mask(df: pd.DataFrame) -> pd.Series:
-    """True where period_end and filing_date are real dates and filing_date >= period_end.
-    A fact "filed" before its own period ended is a filer error; kept, it would become visible to
-    a PIT as_of before the period exists (look-ahead). A NaT date makes numpy `max` return NaT and
-    silently diverges the pandas and prepared paths. Such rows are dropped before caching."""
+# Some filers date the cover-page share count at the month end after the filing (KEY: filed
+# 2016-02-24, dated 2016-02-29). In the 2026-09 FY cache the gaps are 1-19 days; the two date
+# errors are 144 and 309 days.
+MAX_DAYS_SHARES_FILED_BEFORE_DATE = 31
+
+
+def valid_dates_mask(df: pd.DataFrame, field: str) -> pd.Series:
+    """True where period_end and filing_date are real dates and the filing is not before
+    period_end. `shares` may be filed up to MAX_DAYS_SHARES_FILED_BEFORE_DATE days before it.
+    A larger gap is a date error: its wrong, late period_end would hide newer values, because
+    selection takes the latest period_end. It is not look-ahead: visibility follows the filing
+    date. A NaT date makes numpy `max` return NaT and silently diverges the pandas and prepared
+    paths. Dropped rows never reach the cache."""
     pe = pd.to_datetime(df["period_end"])
     fd = pd.to_datetime(df["filing_date"])
-    return (pe.notna() & fd.notna() & (fd >= pe)).astype(bool)
+    days = MAX_DAYS_SHARES_FILED_BEFORE_DATE if field == "shares" else 0
+    return (pe.notna() & fd.notna() & (fd >= pe - pd.Timedelta(days=days))).astype(bool)
 
 
 def start_or_nat(v) -> pd.Timestamp:
@@ -435,7 +444,7 @@ def fetch_facts(ticker: str) -> pd.DataFrame:
             numeric = pd.to_numeric(df["numeric_value"], errors="coerce")
             sub = df[np.isfinite(numeric)].copy()
             sub = sub[duration_mask(sub, field)]
-            sub = sub[valid_dates_mask(sub)]
+            sub = sub[valid_dates_mask(sub, field)]
             if field in FY_ONLY_FIELDS:
                 sub = sub[sub["fiscal_period"] == "FY"]
             for _, r in sub.iterrows():

@@ -88,7 +88,7 @@ def fetch_facts_quarterly(ticker: str) -> pd.DataFrame:
             sub = df[np.isfinite(numeric)]
             sub = sub[sub["fiscal_period"].isin(KEEP_PERIODS)]
             sub = sub[duration_mask(sub, field)]
-            sub = sub[valid_dates_mask(sub)]
+            sub = sub[valid_dates_mask(sub, field)]
             for _, r in sub.iterrows():
                 pe = pd.Timestamp(r["period_end"])
                 fd = pd.Timestamp(r["filing_date"])
