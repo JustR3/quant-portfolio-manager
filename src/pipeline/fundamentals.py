@@ -10,6 +10,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 from typing import Optional
+import numpy as np
 import pandas as pd
 import yfinance as yf
 from src.logging_config import get_logger
@@ -95,7 +96,10 @@ def asset_growth_factor(ta_now, ta_prior):
     """Oriented -asset-growth: less growth -> higher expected return."""
     if ta_now is None or ta_prior is None or ta_prior <= 0:
         return None
-    return -((ta_now - ta_prior) / ta_prior)
+    # NaN/inf inputs (or an overflowing ratio) must exclude the factor, not emit a corrupt number.
+    with np.errstate(all="ignore"):
+        out = -((np.float64(ta_now) - ta_prior) / ta_prior)
+    return float(out) if np.isfinite(out) else None
 
 
 def net_issuance_factor(shares_now, shares_prior):
@@ -108,7 +112,8 @@ def net_issuance_factor(shares_now, shares_prior):
         or shares_prior <= 0
     ):
         return None
-    return -(math.log(shares_now) - math.log(shares_prior))
+    out = -(math.log(shares_now) - math.log(shares_prior))
+    return out if math.isfinite(out) else None  # NaN/inf shares must not leak through
 
 
 def dedup_statement_columns(stmt: Optional[pd.DataFrame]) -> Optional[pd.DataFrame]:

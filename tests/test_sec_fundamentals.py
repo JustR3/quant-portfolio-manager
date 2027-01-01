@@ -846,3 +846,41 @@ def test_random_fact_tables_never_crash_and_paths_agree():
             assert np.isfinite(slow.value_raw) and np.isfinite(slow.quality_raw)
             assert fast.value_raw == pytest.approx(slow.value_raw)
             assert fast.quality_raw == pytest.approx(slow.quality_raw)
+
+
+# --- audit 2027-01: prepared-only factors must be None, never NaN/inf, on a non-excluded name ---
+# asset_growth_raw / net_issuance_raw exist only on the prepared path, so the pandas-vs-prepared
+# fuzz above cannot see them. A NaN/inf/subnormal prior-year value used to leak through as a
+# non-finite factor on a name that was NOT excluded.
+
+
+def _prior_year_facts(extra):
+    rows = [
+        ("ebit", "2020-12-31", "2021-02-15", 50.0),
+        ("gross_profit", "2020-12-31", "2021-02-15", 40.0),
+        ("revenue", "2020-12-31", "2021-02-15", 100.0),
+        ("total_assets", "2020-12-31", "2021-02-15", 200.0),
+        ("current_liabilities", "2020-12-31", "2021-02-15", 50.0),
+        ("cfo", "2020-12-31", "2021-02-15", 60.0),
+        ("capex", "2020-12-31", "2021-02-15", 10.0),
+        ("shares", "2021-01-31", "2021-02-15", 95.0),
+    ]
+    return _facts(rows + extra)
+
+
+@pytest.mark.parametrize(
+    "extra,field",
+    [
+        ([("total_assets", "2019-12-31", "2020-02-15", float("inf"))], "asset_growth"),
+        ([("total_assets", "2019-12-31", "2020-02-15", float("nan"))], "asset_growth"),
+        ([("total_assets", "2019-12-31", "2020-02-15", 1e-320)], "asset_growth"),
+        ([("shares", "2020-03-31", "2020-04-30", float("nan"))], "net_issuance"),
+        ([("shares", "2020-03-31", "2020-04-30", float("inf"))], "net_issuance"),
+    ],
+)
+def test_prepared_only_factors_are_none_not_nonfinite(extra, field):
+    prep = sf.prepare_facts(_prior_year_facts(extra))
+    pf = sf.pit_factors_from_prepared(prep, pd.Timestamp("2021-06-01"), price=10.0)
+    assert not pf.excluded
+    assert getattr(pf, f"{field}_raw") is None
+    assert np.isfinite(pf.value_raw) and np.isfinite(pf.quality_raw)
