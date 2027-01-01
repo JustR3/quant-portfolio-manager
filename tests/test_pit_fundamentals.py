@@ -200,3 +200,14 @@ def test_compute_pit_factors_sets_gross_profitability():
     assert res.gross_profitability_raw == pytest.approx(450.0 / 5000.0)
     # Value/Quality unchanged (regression-lock)
     assert res.value_raw is not None and res.quality_raw is not None
+
+
+def test_asset_growth_and_net_issuance_reject_non_finite():
+    nan, inf = float("nan"), float("inf")
+    assert f.asset_growth_factor(100.0, nan) is None
+    assert f.asset_growth_factor(nan, 100.0) is None
+    assert f.asset_growth_factor(100.0, inf) is None
+    assert f.asset_growth_factor(100.0, 1e-320) is None  # ratio overflows to inf
+    assert f.net_issuance_factor(nan, 100.0) is None
+    assert f.net_issuance_factor(100.0, inf) is None
+    assert f.net_issuance_factor(inf, 100.0) is None
